@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}.swz-back{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:90;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;background:#16161f;color:#fff;text-decoration:none;padding:10px 14px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.35)}.swz-back:hover{background:#6b4dff}</style>
+<title>Team Orbit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;0,800;0,900;1,900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout : équipe esport — esthétique « fiche de match » : grand nom en italique, bloc « prochain match » avec compte à rebours,
+   chiffres clés, roster, résultats filtrables, calendrier, palmarès, recrutement, partenaires. Thème clair + sombre. */
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef1f9; --ink:#0d1330; --muted:#566086; --line:#dde2f0;
+  --accent:#2f5bff; --accent-ink:#ffffff; --accent-soft:#e6ecff; --orbit:#ff7a1a;
+  --win:#0f8f63; --loss:#d22f48; --win-soft:#e3f6ee; --loss-soft:#fde8ec;
+  --display:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#090d1d; --surface:#11172e; --surface2:#171f3c; --ink:#eef1ff; --muted:#9ba6cf; --line:#232c51;
+  --accent:#7b95ff; --accent-ink:#090d1d; --accent-soft:#1b2550; --orbit:#ff9a4d;
+  --win:#3fd49b; --loss:#ff6b81; --win-soft:#0f2b25; --loss-soft:#33141d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#090d1d; --surface:#11172e; --surface2:#171f3c; --ink:#eef1ff; --muted:#9ba6cf; --line:#232c51;
+  --accent:#7b95ff; --accent-ink:#090d1d; --accent-soft:#1b2550; --orbit:#ff9a4d;
+  --win:#3fd49b; --loss:#ff6b81; --win-soft:#0f2b25; --loss-soft:#33141d; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--surface)}
+a{color:inherit}
+svg{max-width:100%}
+.in{max-width:1140px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.05}
+h2{font-size:clamp(30px,4.6vw,46px);font-weight:900;letter-spacing:-.02em}
+h3{font-size:19px;font-weight:800}
+p{margin:0}
+.label{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--accent);margin-bottom:10px}
+.sub{color:var(--muted);max-width:58ch;margin-top:12px;font-size:17px}
+:focus-visible{outline:3px solid var(--orbit);outline-offset:3px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:15px;text-decoration:none;padding:13px 20px;border-radius:10px;border:2px solid var(--accent);color:var(--accent);background:transparent;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(47,91,255,.18)}
+.btn.main{background:var(--accent);color:var(--accent-ink)}
+
+/* Nav */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:66px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:900;font-style:italic;font-size:20px;letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+.logo svg{width:34px;height:34px}
+.links{display:flex;align-items:center;gap:4px}
+.links a{text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;padding:8px 12px;border-radius:8px}
+.links a:hover{color:var(--ink);background:var(--surface2)}
+.links .btn{color:var(--accent-ink);margin-left:8px;padding:10px 16px}
+.links .btn:hover{background:var(--accent);color:var(--accent-ink)}
+.burger{display:none;width:46px;height:46px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);cursor:pointer;place-items:center}
+.burger svg{width:22px;height:22px}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:var(--surface)}
+.hero::after{content:"";position:absolute;right:-180px;top:-160px;width:620px;height:620px;border-radius:50%;border:2px dashed var(--line);pointer-events:none}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center;padding-block:64px 72px}
+.hero h1{font-size:clamp(66px,13vw,160px);font-weight:900;font-style:italic;text-transform:uppercase;line-height:.86;letter-spacing:-.035em}
+.hero h1 .t1{display:block;color:var(--ink);padding-left:.04em}
+.hero h1 .t2{position:relative;display:inline-block;isolation:isolate;padding-right:.08em}
+.hero h1 .t2 .w{position:relative;z-index:1;background:linear-gradient(100deg,var(--accent) 10%,#8a4dff 55%,var(--orbit) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 12px 24px rgba(47,91,255,.25))}
+.hero h1 .ring{position:absolute;left:-7%;top:-4%;width:114%;height:108%;overflow:visible;pointer-events:none}
+.hero h1 .ring.back{z-index:0}.hero h1 .ring.front{z-index:2}
+.hero .sub{font-size:19px;margin:24px 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.games{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.games span{font-size:13px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:5px 12px}
+.next{background:var(--ink);color:var(--bg);border-radius:20px;padding:24px;box-shadow:0 30px 60px rgba(13,19,48,.25)}
+.next .label{color:var(--orbit)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:14px 0 18px;text-align:center}
+.team{display:grid;justify-items:center;gap:8px;font-weight:700;font-size:14px}
+.crest{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-style:italic;font-size:20px}
+.vs .x{font-family:var(--display);font-weight:900;font-size:22px;opacity:.6}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-variant-numeric:tabular-nums}
+.count div{background:color-mix(in srgb,var(--bg) 10%,transparent);border-radius:10px;padding:10px 4px}
+.count b{display:block;font-family:var(--display);font-weight:900;font-size:26px;line-height:1.1}
+.count span{font-size:11px;text-transform:uppercase;letter-spacing:.1em;opacity:.7}
+.next .meta{margin-top:14px;font-size:14px;opacity:.75;text-align:center}
+
+/* Chiffres */
+.numbers{background:var(--accent);color:var(--accent-ink)}
+.numbers .in{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-block:30px;font-variant-numeric:tabular-nums}
+.numbers b{display:block;font-family:var(--display);font-weight:900;font-style:italic;font-size:clamp(30px,4vw,44px);line-height:1}
+.numbers span{font-size:14px;opacity:.85}
+
+section{padding-block:84px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.head > div{min-width:0}
+
+/* Roster */
+.roster{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.player{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.player .pic{position:relative;aspect-ratio:4/3;max-width:100%;display:grid;place-items:center;overflow:hidden}
+.player .pic .big{position:absolute;right:-6px;bottom:-22px;font-family:var(--display);font-weight:900;font-style:italic;font-size:120px;line-height:1;color:rgba(255,255,255,.16);letter-spacing:-.04em}
+.player .pic .bust{position:absolute;left:50%;bottom:0;width:82%;transform:translateX(-50%);height:auto}
+.player .pic::before{content:"";position:absolute;width:160%;height:60%;bottom:-30%;left:-30%;background:rgba(255,255,255,.14);transform:rotate(-12deg)}
+.player .num{position:absolute;top:10px;left:12px;font-family:var(--display);font-weight:900;font-size:14px;color:#fff;opacity:.85}
+.player .flag{position:absolute;top:10px;right:12px;font-size:11px;font-weight:700;background:rgba(0,0,0,.25);color:#fff;border-radius:999px;padding:3px 8px}
+.player .info{padding:16px 18px 18px;display:grid;gap:8px}
+.player .role{font-size:13px;font-weight:600;color:var(--muted)}
+.statrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.statrow .b{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.statrow .b i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.statrow b{color:var(--ink)}
+
+/* Résultats */
+.tabs{display:flex;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{font:inherit;font-weight:700;font-size:14px;color:var(--muted);background:transparent;border:0;border-radius:9px;padding:8px 14px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;min-width:620px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:15px 18px;border-bottom:1px solid var(--line)}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700}
+tbody tr:last-child td{border-bottom:0}
+tr[hidden]{display:none}
+.opp{display:flex;align-items:center;gap:10px;font-weight:600}
+.opp i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;color:#fff}
+.score{font-family:var(--display);font-weight:900;font-size:17px}
+.res{font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px}
+.res.w{color:var(--win);background:var(--win-soft)}
+.res.l{color:var(--loss);background:var(--loss-soft)}
+.form{display:flex;gap:6px;align-items:center;margin-top:16px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+.form span.f{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px}
+.f.w{background:var(--win-soft);color:var(--win)}.f.l{background:var(--loss-soft);color:var(--loss)}
+
+/* Calendrier + palmarès */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.cal{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.cal li{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;padding:12px;border-radius:12px;background:var(--surface2)}
+.date{text-align:center;font-family:var(--display);line-height:1.05}
+.date b{display:block;font-weight:900;font-size:24px}
+.date span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.cal .what{min-width:0}
+.cal .what b{display:block;font-size:15px}
+.cal .what span{font-size:13px;color:var(--muted)}
+.cal .hour{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.timeline{list-style:none;margin:18px 0 0;padding:0 0 0 22px;border-left:2px solid var(--line);display:grid;gap:18px}
+.timeline li{position:relative}
+.timeline li::before{content:"";position:absolute;left:-30px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--accent)}
+.timeline li.gold::before{border-color:var(--orbit);background:var(--orbit)}
+.timeline .when{font-size:13px;font-weight:700;color:var(--muted)}
+.timeline b{display:block;font-size:16px}
+.timeline .place{font-size:14px;color:var(--muted)}
+
+/* Recrutement */
+.recruit{display:grid;grid-template-columns:.95fr 1.05fr;gap:28px;align-items:start}
+.recruit ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.recruit li{display:flex;gap:12px;color:var(--muted)}
+.recruit li::before{content:"";flex:none;width:20px;height:20px;border-radius:6px;background:var(--accent-soft);box-shadow:inset 0 0 0 6px var(--accent-soft),inset 0 0 0 20px var(--accent);margin-top:2px}
+form{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:grid;gap:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:grid;gap:6px}
+label{font-weight:600;font-size:14px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%}
+textarea{min-height:100px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.err{font-size:13px;color:var(--loss)}
+.note{font-size:13px;color:var(--muted)}
+.ok{background:var(--win-soft);color:var(--win);border-radius:10px;padding:14px;font-weight:600}
+
+/* Partenaires */
+.partners{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.partner{display:grid;place-items:center;gap:4px;height:110px;border:1px dashed var(--line);border-radius:var(--r);background:var(--surface);color:var(--muted);font-family:var(--display);font-weight:800;text-align:center;padding:10px}
+.partner small{font-family:var(--body);font-weight:500;font-size:12px}
+.partner.cta-p{border-style:solid;border-color:var(--accent);color:var(--accent);text-decoration:none}
+
+footer{border-top:1px solid var(--line);background:var(--surface);padding-block:44px 30px;color:var(--muted);font-size:14px}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}
+.foot h4{margin:0 0 12px;color:var(--ink);font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.foot a{text-decoration:none}.foot a:hover{color:var(--accent)}
+.legal{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:13px}
+
+@media (max-width:1000px){
+  .roster{grid-template-columns:repeat(2,1fr)}
+  .two,.recruit{grid-template-columns:1fr}
+  .partners{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:860px){
+  .burger{display:grid}
+  .links{display:none;position:absolute;top:66px;left:0;right:0;flex-direction:column;align-items:stretch;gap:2px;background:var(--surface);border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+  .links.open{display:flex}
+  .links a{padding:12px}
+  .links .btn{margin:8px 0 0}
+  .hero-grid{grid-template-columns:1fr;padding-block:40px 48px}
+  .numbers .in{grid-template-columns:1fr 1fr}
+  .foot{grid-template-columns:1fr 1fr}
+  .foot > div:first-child{grid-column:1/-1}
+  section{padding-block:64px}
+}
+@media (max-width:640px){
+  .hero::after{display:none}
+  table{min-width:0}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  tbody tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"date res" "opp score" "tour tour";gap:6px 12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  tbody tr:last-child{border-bottom:0}
+  tbody td{padding:0;border:0}
+  tbody td:nth-child(1){grid-area:date;font-size:13px;color:var(--muted)}
+  tbody td:nth-child(2){grid-area:tour;font-size:13px;color:var(--muted)}
+  tbody td:nth-child(3){grid-area:opp}
+  tbody td:nth-child(4){grid-area:score;text-align:right}
+  tbody td:nth-child(5){grid-area:res;text-align:right}
+}
+@media (max-width:560px){
+  .row2{grid-template-columns:1fr}
+  .cal li{grid-template-columns:54px 1fr}
+  .cal .hour{grid-column:2}
+  .tabs{width:100%}
+  .tab{flex:1;padding:8px 6px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+
+<a class="swz-back" href="index.html">← SWZ Studio</a>
+<header class="top">
+  <div class="in">
+    <a class="logo" href="#accueil" aria-label="Team Orbit, accueil">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="currentColor"/><ellipse cx="20" cy="20" rx="18" ry="7" fill="none" stroke="#ff7a1a" stroke-width="3" transform="rotate(-25 20 20)"/></svg>
+      TEAM ORBIT
+    </a>
+    <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="links" id="menu" aria-label="Menu principal">
+      <a href="#roster">Roster</a>
+      <a href="#resultats">Résultats</a>
+      <a href="#calendrier">Calendrier</a>
+      <a href="#partenaires">Partenaires</a>
+      <a class="btn main" href="#recrutement">Recrutement</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="accueil" style="padding-block:0">
+    <div class="in hero-grid">
+      <div>
+        <div class="label">Esport francophone · depuis 2024</div>
+        <h1><span class="t1">Team</span><span class="t2"><svg class="ring back" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><g transform="rotate(-8 300 110)"><path d="M12 110 A288 44 0 0 1 588 110" fill="none" stroke="var(--orbit)" stroke-width="4" stroke-linecap="round" opacity=".55"/></g></svg><span class="w">Orbit</span><svg class="ring front" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><g transform="rotate(-8 300 110)"><path id="orbitFront" d="M588 110 A288 44 0 0 1 12 110" fill="none" stroke="var(--orbit)" stroke-width="4" stroke-linecap="round"/><circle r="11" fill="var(--orbit)"><animateMotion dur="5s" repeatCount="indefinite" path="M588 110 A288 44 0 0 1 12 110 A288 44 0 0 1 588 110"/></circle></g></svg></span></h1>
+        <p class="sub">On joue en compétition le week-end et on forme nos joueurs toute la semaine. Objectif de la saison : la finale de la Coupe d'Hiver.</p>
+        <div class="cta"><a class="btn main" href="#discord">Rejoindre le Discord</a><a class="btn" href="#resultats">Voir nos résultats</a></div>
+        <div class="games"><span>Jeux de tir en équipe</span><span>Arènes 3 contre 3</span><span>Tournois communautaires</span></div>
+      </div>
+      <aside class="next" aria-label="Prochain match">
+        <div class="label">Prochain match · Coupe d'Hiver</div>
+        <div class="vs">
+          <div class="team"><div class="crest" style="background:#2f5bff;color:#fff">OR</div>Team Orbit</div>
+          <div class="x">VS</div>
+          <div class="team"><div class="crest" style="background:#ff4f8b;color:#fff">NB</div>Nébuleuse</div>
+        </div>
+        <div class="count" id="count">
+          <div><b id="cd-d">0</b><span>jours</span></div>
+          <div><b id="cd-h">00</b><span>heures</span></div>
+          <div><b id="cd-m">00</b><span>min</span></div>
+          <div><b id="cd-s">00</b><span>sec</span></div>
+        </div>
+        <p class="meta" id="cd-meta">Samedi 5 décembre · 18 h · en direct sur Twitch</p>
+      </aside>
+    </div>
+  </section>
+
+  <div class="numbers">
+    <div class="in">
+      <div><b>63 %</b><span>de victoires cette saison</span></div>
+      <div><b>3</b><span>tournois gagnés</span></div>
+      <div><b>48</b><span>matchs officiels</span></div>
+      <div><b>2,1 k</b><span>membres sur Discord</span></div>
+    </div>
+  </div>
+
+  <section id="roster">
+    <div class="in">
+      <div class="head"><div><div class="label">Roster</div><h2>L'équipe principale</h2></div><p class="sub" style="margin:0">Statistiques de la saison en cours.</p></div>
+      <div class="roster">
+        <article class="player"><div class="pic" style="background:linear-gradient(140deg,#2f5bff,#1b2f9e)"><span class="num">#01</span><span class="flag">Capitaine</span><span class="big">01</span><svg class="bust" viewBox="0 0 200 150" aria-hidden="true"><path d="M26 150 C30 110 60 94 100 94 C140 94 170 110 174 150Z" fill="#16267a"/><path d="M80 96 L100 122 L120 96" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="5" stroke-linejoin="round"/><rect x="88" y="78" width="24" height="22" rx="8" fill="#16267a"/><circle cx="100" cy="58" r="30" fill="#16267a"/><path d="M70 56 C70 22 130 22 130 56" fill="none" stroke="#0b0f22" stroke-width="7" stroke-linecap="round"/><rect x="62" y="48" width="14" height="24" rx="6" fill="#0b0f22"/><rect x="124" y="48" width="14" height="24" rx="6" fill="#0b0f22"/><path d="M70 70 C72 86 84 92 96 90" fill="none" stroke="#0b0f22" stroke-width="3.5" stroke-linecap="round"/><circle cx="97" cy="90" r="4" fill="#0b0f22"/><path d="M76 40 C84 30 108 28 118 36" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-linecap="round"/></svg></div><div class="info"><h3>Vexa</h3><div class="role">Stratège · shotcall</div><div class="statrow"><span>Victoires</span><span class="b"><i style="width:63%"></i></span><b>63 %</b></div><div class="statrow"><span>Ratio</span><span class="b"><i style="width:60%"></i></span><b>2,41</b></div></div></article>
+        <article class="player"><div class="pic" style="background:linear-gradient(140deg,#13a874,#0b5e43)"><span class="num">#07</span><span class="big">07</span><svg class="bust" viewBox="0 0 200 150" aria-hidden="true"><path d="M26 150 C30 110 60 94 100 94 C140 94 170 110 174 150Z" fill="#08472f"/><path d="M80 96 L100 122 L120 96" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="5" stroke-linejoin="round"/><rect x="88" y="78" width="24" height="22" rx="8" fill="#08472f"/><circle cx="100" cy="58" r="30" fill="#08472f"/><path d="M70 56 C70 22 130 22 130 56" fill="none" stroke="#0b0f22" stroke-width="7" stroke-linecap="round"/><rect x="62" y="48" width="14" height="24" rx="6" fill="#0b0f22"/><rect x="124" y="48" width="14" height="24" rx="6" fill="#0b0f22"/><path d="M70 70 C72 86 84 92 96 90" fill="none" stroke="#0b0f22" stroke-width="3.5" stroke-linecap="round"/><circle cx="97" cy="90" r="4" fill="#0b0f22"/><path d="M76 40 C84 30 108 28 118 36" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-linecap="round"/></svg></div><div class="info"><h3>Rako</h3><div class="role">Attaquant</div><div class="statrow"><span>Victoires</span><span class="b"><i style="width:58%"></i></span><b>58 %</b></div><div class="statrow"><span>Ratio</span><span class="b"><i style="width:72%"></i></span><b>2,87</b></div></div></article>
+        <article class="player"><div class="pic" style="background:linear-gradient(140deg,#ff7a1a,#b84a00)"><span class="num">#12</span><span class="big">12</span><svg class="bust" viewBox="0 0 200 150" aria-hidden="true"><path d="M26 150 C30 110 60 94 100 94 C140 94 170 110 174 150Z" fill="#8a3600"/><path d="M80 96 L100 122 L120 96" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="5" stroke-linejoin="round"/><rect x="88" y="78" width="24" height="22" rx="8" fill="#8a3600"/><circle cx="100" cy="58" r="30" fill="#8a3600"/><path d="M70 56 C70 22 130 22 130 56" fill="none" stroke="#0b0f22" stroke-width="7" stroke-linecap="round"/><rect x="62" y="48" width="14" height="24" rx="6" fill="#0b0f22"/><rect x="124" y="48" width="14" height="24" rx="6" fill="#0b0f22"/><path d="M70 70 C72 86 84 92 96 90" fill="none" stroke="#0b0f22" stroke-width="3.5" stroke-linecap="round"/><circle cx="97" cy="90" r="4" fill="#0b0f22"/><path d="M76 40 C84 30 108 28 118 36" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-linecap="round"/></svg></div><div class="info"><h3>Milo</h3><div class="role">Support</div><div class="statrow"><span>Victoires</span><span class="b"><i style="width:61%"></i></span><b>61 %</b></div><div class="statrow"><span>Ratio</span><span class="b"><i style="width:49%"></i></span><b>1,96</b></div></div></article>
+        <article class="player"><div class="pic" style="background:linear-gradient(140deg,#8a4dff,#4b1fb0)"><span class="num">#21</span><span class="flag">Remplaçant</span><span class="big">21</span><svg class="bust" viewBox="0 0 200 150" aria-hidden="true"><path d="M26 150 C30 110 60 94 100 94 C140 94 170 110 174 150Z" fill="#36148a"/><path d="M80 96 L100 122 L120 96" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="5" stroke-linejoin="round"/><rect x="88" y="78" width="24" height="22" rx="8" fill="#36148a"/><circle cx="100" cy="58" r="30" fill="#36148a"/><path d="M70 56 C70 22 130 22 130 56" fill="none" stroke="#0b0f22" stroke-width="7" stroke-linecap="round"/><rect x="62" y="48" width="14" height="24" rx="6" fill="#0b0f22"/><rect x="124" y="48" width="14" height="24" rx="6" fill="#0b0f22"/><path d="M70 70 C72 86 84 92 96 90" fill="none" stroke="#0b0f22" stroke-width="3.5" stroke-linecap="round"/><circle cx="97" cy="90" r="4" fill="#0b0f22"/><path d="M76 40 C84 30 108 28 118 36" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-linecap="round"/></svg></div><div class="info"><h3>Sento</h3><div class="role">Polyvalent</div><div class="statrow"><span>Victoires</span><span class="b"><i style="width:55%"></i></span><b>55 %</b></div><div class="statrow"><span>Ratio</span><span class="b"><i style="width:53%"></i></span><b>2,12</b></div></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="resultats" style="padding-top:0">
+    <div class="in">
+      <div class="head">
+        <div><div class="label">Résultats</div><h2>Nos derniers matchs</h2></div>
+        <div class="tabs" role="group" aria-label="Filtrer les résultats">
+          <button class="tab" type="button" data-f="all" aria-pressed="true">Tous</button>
+          <button class="tab" type="button" data-f="w" aria-pressed="false">Victoires</button>
+          <button class="tab" type="button" data-f="l" aria-pressed="false">Défaites</button>
+        </div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Date</th><th>Tournoi</th><th>Adversaire</th><th>Score</th><th>Résultat</th></tr></thead>
+          <tbody id="rows">
+            <tr data-r="w"><td>23/11</td><td>Coupe d'Hiver · poules</td><td><span class="opp"><i style="background:#ff4f8b">NB</i>Nébuleuse</span></td><td class="score">3 – 1</td><td><span class="res w">Victoire</span></td></tr>
+            <tr data-r="w"><td>16/11</td><td>Coupe d'Hiver · poules</td><td><span class="opp"><i style="background:#333a55">CB</i>Les Corbeaux</span></td><td class="score">2 – 0</td><td><span class="res w">Victoire</span></td></tr>
+            <tr data-r="l"><td>09/11</td><td>Ligue du Dimanche</td><td><span class="opp"><i style="background:#e0a100">ZG</i>Zenith Gaming</span></td><td class="score">1 – 2</td><td><span class="res l">Défaite</span></td></tr>
+            <tr data-r="w"><td>02/11</td><td>Ligue du Dimanche</td><td><span class="opp"><i style="background:#1aa3b8">PS</i>Pixel Storm</span></td><td class="score">2 – 1</td><td><span class="res w">Victoire</span></td></tr>
+            <tr data-r="w"><td>26/10</td><td>Open d'Automne · finale</td><td><span class="opp"><i style="background:#c2410c">VK</i>Vortex</span></td><td class="score">3 – 2</td><td><span class="res w">Victoire</span></td></tr>
+            <tr data-r="l"><td>19/10</td><td>Ligue du Dimanche</td><td><span class="opp"><i style="background:#e0a100">ZG</i>Zenith Gaming</span></td><td class="score">0 – 2</td><td><span class="res l">Défaite</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="form">Forme récente :<span class="f w" title="Victoire">V</span><span class="f w" title="Victoire">V</span><span class="f l" title="Défaite">D</span><span class="f w" title="Victoire">V</span><span class="f w" title="Victoire">V</span></div>
+    </div>
+  </section>
+
+  <section id="calendrier" style="padding-top:0">
+    <div class="in two">
+      <div class="card">
+        <div class="label">Calendrier</div>
+        <h2 style="font-size:30px">Prochains matchs</h2>
+        <ul class="cal">
+          <li><div class="date"><b>05</b><span>déc.</span></div><div class="what"><b>Orbit contre Nébuleuse</b><span>Coupe d'Hiver · quart de finale</span></div><div class="hour">18:00</div></li>
+          <li><div class="date"><b>12</b><span>déc.</span></div><div class="what"><b>Demi-finale</b><span>Coupe d'Hiver · si qualifiés</span></div><div class="hour">17:00</div></li>
+          <li><div class="date"><b>19</b><span>déc.</span></div><div class="what"><b>Grande finale</b><span>Coupe d'Hiver · diffusée en direct</span></div><div class="hour">20:00</div></li>
+          <li><div class="date"><b>23</b><span>déc.</span></div><div class="what"><b>Tournoi ouvert à la communauté</b><span>Inscriptions sur Discord · 3 contre 3</span></div><div class="hour">15:00</div></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="label">Palmarès</div>
+        <h2 style="font-size:30px">Nos trophées</h2>
+        <ul class="timeline">
+          <li class="gold"><div class="when">Octobre 2026</div><b>Open d'Automne</b><span class="place">Vainqueurs · 32 équipes</span></li>
+          <li class="gold"><div class="when">Juin 2026</div><b>Tournoi des Créateurs</b><span class="place">Vainqueurs · 16 équipes</span></li>
+          <li><div class="when">Avril 2026</div><b>Ligue du Dimanche · saison 2</b><span class="place">2ᵉ place</span></li>
+          <li class="gold"><div class="when">Décembre 2025</div><b>Coupe des Débutants</b><span class="place">Vainqueurs · premier trophée</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="recrutement" style="background:var(--surface);border-block:1px solid var(--line)">
+    <div class="in recruit">
+      <div>
+        <div class="label">On recrute</div>
+        <h2>Deviens joueur Orbit</h2>
+        <p class="sub">Une place est ouverte dans l'équipe académie, avec un entraîneur pour progresser.</p>
+        <ul>
+          <li>Avoir un bon niveau en classé dans ton jeu</li>
+          <li>Être dispo le mercredi et le samedi pour les entraînements</li>
+          <li>Communiquer en vocal et accepter les critiques</li>
+          <li>Avoir 13 ans ou plus</li>
+        </ul>
+      </div>
+      <form id="form" novalidate>
+        <div class="row2">
+          <div class="field"><label for="pseudo">Pseudo en jeu</label><input id="pseudo" name="pseudo" autocomplete="nickname" placeholder="Ex. : OrbitFan"><span class="err" id="e-pseudo"></span></div>
+          <div class="field"><label for="rang">Rang actuel</label><input id="rang" name="rang" placeholder="Ex. : Diamant 2"><span class="err" id="e-rang"></span></div>
+        </div>
+        <div class="field"><label for="poste">Poste préféré</label><select id="poste" name="poste"><option value="">Choisis un poste</option><option>Attaquant</option><option>Support</option><option>Stratège</option><option>Polyvalent</option></select><span class="err" id="e-poste"></span></div>
+        <div class="field"><label for="dispo">Tes disponibilités</label><textarea id="dispo" name="dispo" placeholder="Ex. : mercredi après-midi, samedi toute la journée"></textarea><span class="err" id="e-dispo"></span></div>
+        <button class="btn main" type="submit">Envoyer ma candidature</button>
+        <p class="note">Formulaire d'exemple : sur un vrai site, la candidature serait envoyée au staff de l'équipe.</p>
+        <div class="ok" id="ok" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="partenaires">
+    <div class="in">
+      <div class="head"><div><div class="label">Partenaires</div><h2>Ils nous soutiennent</h2></div></div>
+      <div class="partners">
+        <div class="partner">PIXELFORGE<small>Création graphique</small></div>
+        <div class="partner">NOVA ENERGY<small>Boissons</small></div>
+        <div class="partner">KEYSTRIKE<small>Claviers gaming</small></div>
+        <a class="partner cta-p" href="#discord">+ Ton logo ici<small>Deviens partenaire</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="discord" style="padding-top:0">
+    <div class="in">
+      <div class="card" style="text-align:center;padding:48px 24px;background:var(--ink);color:var(--bg);border:0">
+        <div class="label" style="color:var(--orbit)">Communauté</div>
+        <h2>Suis l'aventure Orbit</h2>
+        <p class="sub" style="margin:14px auto 26px;color:inherit;opacity:.75">Matchs en direct, coulisses, tournois ouverts à tous et recrutements : tout se passe sur notre Discord.</p>
+        <div class="cta" style="justify-content:center"><a class="btn main" href="#discord" style="background:var(--orbit);border-color:var(--orbit);color:#1a0b00">Rejoindre le Discord</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <div class="foot">
+      <div><a class="logo" href="#accueil"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="currentColor"/><ellipse cx="20" cy="20" rx="18" ry="7" fill="none" stroke="#ff7a1a" stroke-width="3" transform="rotate(-25 20 20)"/></svg>TEAM ORBIT</a><p style="margin-top:12px;max-width:38ch">Équipe esport francophone. On joue pour gagner, et on forme pour durer.</p></div>
+      <div><h4>L'équipe</h4><ul><li><a href="#roster">Roster</a></li><li><a href="#resultats">Résultats</a></li><li><a href="#calendrier">Calendrier</a></li></ul></div>
+      <div><h4>Nous rejoindre</h4><ul><li><a href="#recrutement">Recrutement</a></li><li><a href="#partenaires">Partenaires</a></li><li><a href="#discord">Discord</a></li></ul></div>
+    </div>
+    <p class="legal">Team Orbit est un projet fictif : ce site est un exemple de réalisation.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var burger=document.getElementById('burger'),menu=document.getElementById('menu');
+  burger.addEventListener('click',function(){var o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
+  menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){menu.classList.remove('open');burger.setAttribute('aria-expanded','false')})});
+
+  /* Compte à rebours : samedi 5 décembre 2026, 18 h (heure de Paris) */
+  var target=new Date('2026-12-05T18:00:00+01:00');
+  function pad(n){return String(n).padStart(2,'0')}
+  function tick(){
+    var s=Math.floor((target-new Date())/1000);
+    if(s<=0){document.getElementById('count').hidden=true;document.getElementById('cd-meta').textContent='Match terminé : résultat dans le tableau ci-dessous.';return}
+    document.getElementById('cd-d').textContent=Math.floor(s/86400);
+    document.getElementById('cd-h').textContent=pad(Math.floor(s%86400/3600));
+    document.getElementById('cd-m').textContent=pad(Math.floor(s%3600/60));
+    document.getElementById('cd-s').textContent=pad(s%60);
+  }
+  tick();setInterval(tick,1000);
+
+  /* Filtre des résultats */
+  var tabs=document.querySelectorAll('.tab'),rows=document.querySelectorAll('#rows tr');
+  tabs.forEach(function(t){t.addEventListener('click',function(){
+    tabs.forEach(function(x){x.setAttribute('aria-pressed',x===t)});
+    rows.forEach(function(r){r.hidden=!(t.dataset.f==='all'||r.dataset.r===t.dataset.f)});
+  })});
+
+  /* Formulaire d'exemple */
+  var form=document.getElementById('form'),ok=document.getElementById('ok');
+  form.addEventListener('submit',function(e){
+    e.preventDefault();var good=true;
+    function chk(id,cond,msg){document.getElementById('e-'+id).textContent=cond?'':msg;if(!cond)good=false}
+    chk('pseudo',form.pseudo.value.trim().length>=3,'Indique ton pseudo (3 caractères minimum).');
+    chk('rang',form.rang.value.trim().length>=2,'Indique ton rang actuel.');
+    chk('poste',form.poste.value!=='','Choisis un poste.');
+    chk('dispo',form.dispo.value.trim().length>=5,'Indique au moins un créneau.');
+    ok.hidden=!good;
+    if(good)ok.textContent='Merci '+form.pseudo.value.trim()+' ! Ceci est un formulaire d’exemple : sur le vrai site, ta candidature serait transmise à l’équipe.';
+  });
+})();
+</script>

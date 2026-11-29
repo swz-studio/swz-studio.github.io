@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}.swz-back{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:90;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;background:#16161f;color:#fff;text-decoration:none;padding:10px 14px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.35)}.swz-back:hover{background:#6b4dff}</style>
+<title>Nova City RP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Pacifico&family=Fira+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout : serveur roleplay — ville de nuit. Typo d'enseigne condensée, néons cyan/rose.
+   Barre « statut serveur » sous le hero, étapes d'entrée (whitelist), métiers filtrables, carte des quartiers interactive,
+   règlement par chapitres, staff, FAQ, formulaire de candidature, footer. */
+:root{
+  --bg:#080c1a; --night:#0d1328; --panel:#121a36; --panel2:#18224a; --line:#253157;
+  --cyan:#3ee6c8; --pink:#ff4f8b; --amber:#ffb547;
+  --text:#eef2ff; --muted:#a3aed6; --dim:#6f7aa6;
+  --display:"Anton",Impact,"Arial Narrow",system-ui,sans-serif;
+  --body:"Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:12px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+a{color:inherit}
+svg{max-width:100%}
+.in{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.01em;margin:0;line-height:1.02;text-wrap:balance}
+h2{font-size:clamp(34px,5.4vw,56px)}
+h3{font-size:22px;letter-spacing:.02em}
+p{margin:0}
+.kicker{font-weight:600;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px}
+.sub{color:var(--muted);max-width:60ch;margin-top:14px;font-size:17px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--body);font-weight:700;font-size:16px;text-decoration:none;padding:14px 22px;border-radius:8px;border:2px solid var(--cyan);color:var(--text);background:transparent;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.btn:hover{box-shadow:0 0 0 4px rgba(62,230,200,.15)}
+.btn.main{background:var(--cyan);color:#06221d}
+.btn.pink{border-color:var(--pink);background:var(--pink);color:#2a0614}
+.btn svg{width:20px;height:20px}
+
+/* Nav */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(8,12,26,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:66px}
+.brand{font-family:var(--display);font-size:24px;letter-spacing:.06em;text-decoration:none;white-space:nowrap}
+.brand em{font-style:normal;color:var(--pink);text-shadow:0 0 12px rgba(255,79,139,.6)}
+.links{display:flex;align-items:center;gap:4px}
+.links a{text-decoration:none;color:var(--muted);font-weight:500;padding:8px 12px;border-radius:8px}
+.links a:hover{color:var(--text);background:var(--panel)}
+.links .btn{color:#06221d;margin-left:8px;padding:10px 16px}
+.links .btn:hover{background:var(--cyan)}
+.burger{display:none;width:46px;height:46px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--text);cursor:pointer;place-items:center}
+.burger svg{width:22px;height:22px}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#101a3f 0%,var(--bg) 92%)}
+.stars{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent),radial-gradient(1px 1px at 32% 8%,#fff6 50%,transparent),radial-gradient(1.5px 1.5px at 58% 22%,#fff7 50%,transparent),radial-gradient(1px 1px at 77% 12%,#fff8 50%,transparent),radial-gradient(1px 1px at 90% 30%,#fff5 50%,transparent),radial-gradient(1px 1px at 46% 34%,#fff5 50%,transparent)}
+.hero-body{position:relative;padding-block:72px 12px;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center}
+.hero h1{font-size:clamp(58px,10vw,124px);line-height:.95}
+.hero h1 .l{display:block;background:linear-gradient(180deg,#ffffff 35%,#aab6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 24px rgba(0,0,0,.45))}
+.hero h1 .neon{display:inline-block;font-family:"Pacifico","Brush Script MT",cursive;text-transform:none;font-weight:400;font-size:.74em;line-height:1.3;letter-spacing:0;color:#ffe6f0;text-shadow:0 0 3px #fff,0 0 10px #ff4f8b,0 0 22px #ff4f8b,0 0 44px #ff2d78,0 0 80px rgba(255,45,120,.6);transform:rotate(-5deg);transform-origin:left center;margin:.12em 0 0 .06em;padding-right:.1em}
+.moon{position:absolute;top:56px;right:7%;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fffbea,#ffe9b0 55%,#e8c77a);box-shadow:0 0 40px rgba(255,233,176,.45),0 0 120px rgba(255,233,176,.2)}
+.moon::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;left:52%;top:46%;background:rgba(200,160,90,.35);box-shadow:-30px -18px 0 -4px rgba(200,160,90,.3),-14px 18px 0 -6px rgba(200,160,90,.28)}
+.blink{animation:blink 2s steps(2,start) infinite}
+@keyframes blink{to{opacity:.2}}
+.lbl{font-family:"Anton",Impact,sans-serif;font-size:17px;letter-spacing:1px;fill:#0b1024;opacity:.9;pointer-events:none}
+.hero .sub{font-size:19px;margin:22px 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.sign{justify-self:center;width:100%;max-width:340px;border:3px solid var(--cyan);border-radius:18px;padding:22px;text-align:center;box-shadow:0 0 0 6px rgba(62,230,200,.08),0 0 40px rgba(62,230,200,.25),inset 0 0 30px rgba(62,230,200,.12);background:rgba(8,12,26,.55)}
+.sign .s1{font-family:var(--display);font-size:20px;letter-spacing:.3em;color:var(--cyan)}
+.sign .s2{font-family:var(--display);font-size:54px;line-height:1;margin:6px 0;color:var(--text)}
+.sign .s3{font-size:14px;color:var(--muted)}
+.sign .clock{font-variant-numeric:tabular-nums;font-family:var(--display);font-size:40px;color:var(--amber);margin-top:14px;text-shadow:0 0 16px rgba(255,181,71,.5)}
+.flicker{animation:flick 6s infinite}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.4}94%{opacity:1}96%{opacity:.6}}
+.skyline{position:relative;display:block;width:100%;height:clamp(180px,22vw,320px);margin-top:20px}
+
+/* Statut */
+.status{background:var(--night);border-block:1px solid var(--line)}
+.status .in{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-block:18px;font-variant-numeric:tabular-nums}
+.stat b{display:block;font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.02em}
+.stat span{font-size:14px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);display:inline-block;margin-right:8px;vertical-align:4px}
+
+section{padding-block:88px}
+section.alt{background:var(--night)}
+.head{margin-bottom:38px}
+
+/* Étapes */
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.stepc{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px 20px}
+.stepc .no{font-family:var(--display);font-size:48px;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--cyan)}
+.stepc h3{margin:12px 0 8px}
+.stepc p{color:var(--muted);font-size:15px}
+.stepc .time{margin-top:12px;font-size:13px;color:var(--amber);font-weight:600}
+
+/* Métiers */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{font:inherit;font-weight:600;font-size:14px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--cyan);color:#06221d;border-color:var(--cyan)}
+.jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.job{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:10px}
+.job[hidden]{display:none}
+.job .top-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.job .ic{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--panel2)}
+.job .ic svg{width:24px;height:24px}
+.job .cat{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pink)}
+.job p{color:var(--muted);font-size:15px}
+.slots{margin-top:auto;display:grid;gap:6px}
+.slots .meter{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.slots .meter i{display:block;height:100%;background:var(--cyan)}
+.slots small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.slots small.open{color:var(--cyan)}
+
+/* Carte */
+.mapgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:stretch}
+.map{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.map svg{display:block;width:100%;height:auto}
+.district{cursor:pointer;transition:opacity .15s}
+.district:hover,.district:focus{opacity:.85}
+.district:focus{outline:none}
+.district:focus-visible .shape{stroke:var(--text);stroke-width:4}
+.district.on .shape{stroke:var(--text);stroke-width:4}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:12px}
+.info .tag{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:5px 12px;color:#06221d}
+.info p{color:var(--muted)}
+.info ul{margin:0;padding-left:18px;color:var(--muted)}
+.info .hint{margin-top:auto;font-size:13px;color:var(--dim)}
+
+/* Règlement */
+.rules{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:start}
+.toc{position:sticky;top:96px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.toc b{display:block;font-family:var(--display);font-weight:400;font-size:20px;text-transform:uppercase;margin-bottom:10px}
+.toc p{font-size:14px;color:var(--muted)}
+.toc .warn{margin-top:14px;font-size:14px;color:var(--amber)}
+.acc{display:grid;gap:10px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 18px;font-weight:700;font-size:17px}
+summary::-webkit-details-marker{display:none}
+summary .n{font-family:var(--display);font-weight:400;color:var(--cyan);font-size:20px;min-width:28px}
+summary .t{flex:1}
+summary::after{content:"";width:11px;height:11px;flex:none;border-right:2.5px solid var(--cyan);border-bottom:2.5px solid var(--cyan);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+details[open] summary::after{transform:rotate(225deg) translate(-3px,0)}
+details .body{padding:0 18px 18px 60px;color:var(--muted)}
+details .body ul{margin:0;padding-left:18px}
+details .body li+li{margin-top:6px}
+.sanction{display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:var(--pink);border:1px solid rgba(255,79,139,.4);border-radius:6px;padding:3px 8px}
+
+/* Staff */
+.staff{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.m{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;text-align:center}
+.m .pp{width:72px;height:72px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:28px;color:#06221d;border:3px solid var(--bg);box-shadow:0 0 0 2px var(--c)}
+.m b{display:block;font-size:17px}
+.m .role{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.m p{margin-top:8px;font-size:14px;color:var(--muted)}
+
+/* FAQ */
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.faq details .body{padding-left:18px}
+
+/* Candidature */
+.apply{display:grid;grid-template-columns:.9fr 1.1fr;gap:32px;align-items:start}
+.apply ul.req{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.apply ul.req li{display:flex;gap:10px;color:var(--muted)}
+.apply ul.req li::before{content:"✓";color:var(--cyan);font-weight:700}
+form{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:grid;gap:16px}
+.field{display:grid;gap:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{font-weight:600;font-size:14px}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;width:100%}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan);outline-offset:1px;border-color:var(--cyan)}
+.err{font-size:13px;color:var(--pink);min-height:0}
+.note{font-size:13px;color:var(--dim)}
+.ok{background:rgba(62,230,200,.1);border:1px solid var(--cyan);border-radius:8px;padding:14px;color:var(--text)}
+
+/* Fin */
+.final{text-align:center;background:radial-gradient(70% 120% at 50% 120%,rgba(255,79,139,.25),transparent 70%),var(--night)}
+.final .sub{margin:14px auto 28px}
+.final .cta{justify-content:center}
+footer{border-top:1px solid var(--line);padding-block:44px 32px;color:var(--muted);font-size:14px}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}
+.foot h4{margin:0 0 12px;color:var(--text);font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.foot a{text-decoration:none}.foot a:hover{color:var(--cyan)}
+.legal{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+
+@media (max-width:980px){
+  .path{grid-template-columns:repeat(2,1fr)}
+  .jobs{grid-template-columns:repeat(2,1fr)}
+  .mapgrid,.apply{grid-template-columns:1fr}
+  .rules{grid-template-columns:1fr}
+  .toc{position:static}
+  .staff{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:860px){
+  .burger{display:grid}
+  .links{display:none;position:absolute;top:66px;left:0;right:0;flex-direction:column;align-items:stretch;gap:2px;background:var(--night);border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+  .links.open{display:flex}
+  .links a{padding:12px}
+  .links .btn{margin:8px 0 0}
+  .hero-body{grid-template-columns:1fr;padding-top:44px}
+  .moon{width:58px;height:58px;top:150px;right:22px}
+  .sign{max-width:none}
+  .status .in{grid-template-columns:1fr 1fr}
+  .faq{grid-template-columns:1fr}
+  .foot{grid-template-columns:1fr 1fr}
+  .foot > div:first-child{grid-column:1/-1}
+  section{padding-block:64px}
+}
+@media (max-width:560px){
+  .path,.jobs{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}
+  details .body{padding-left:18px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flicker,.blink{animation:none}.btn{transition:none}}
+</style>
+
+<a class="swz-back" href="index.html">← SWZ Studio</a>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="#accueil">NOVA <em>CITY</em> RP</a>
+    <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="links" id="menu" aria-label="Menu principal">
+      <a href="#rejoindre">Rejoindre</a>
+      <a href="#metiers">Métiers</a>
+      <a href="#carte">La ville</a>
+      <a href="#reglement">Règlement</a>
+      <a href="#staff">Staff</a>
+      <a class="btn main" href="#candidature">Postuler</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="accueil" style="padding-block:0">
+    <div class="stars" aria-hidden="true"></div>
+    <div class="moon" aria-hidden="true"></div>
+    <div class="in hero-body">
+      <div>
+        <div class="kicker">Serveur roleplay sérieux · Roblox</div>
+        <h1><span class="l">Ta vie.</span><span class="l">Ta ville.</span><span class="neon flicker">Ton rôle.</span></h1>
+        <p class="sub">Policier, médecin, garagiste ou maire : à Nova City, chaque joueur construit son histoire avec une communauté sérieuse et un staff présent tous les soirs.</p>
+        <div class="cta">
+          <a class="btn main" href="#rejoindre">Commencer l'aventure</a>
+          <a class="btn" href="#reglement">Lire le règlement</a>
+        </div>
+      </div>
+      <div class="sign" aria-label="Heure actuelle à Nova City">
+        <div class="s1">BIENVENUE À</div>
+        <div class="s2">NOVA CITY</div>
+        <div class="s3">Heure en ville</div>
+        <div class="clock" id="clock">20:00</div>
+        <div class="s3" id="phase">Session en cours</div>
+      </div>
+    </div>
+    <svg class="skyline" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="nGlow" cx="50%" cy="100%" r="70%"><stop offset="0" stop-color="#ff4f8b" stop-opacity=".35"/><stop offset=".5" stop-color="#7b3cff" stop-opacity=".12"/><stop offset="1" stop-color="#7b3cff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="nFog" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#080c1a" stop-opacity="0"/><stop offset="1" stop-color="#080c1a"/></linearGradient>
+    <filter id="nBlur"><feGaussianBlur stdDeviation="1.2"/></filter>
+  </defs>
+  <rect width="1440" height="320" fill="url(#nGlow)"/>
+  <g opacity=".9" filter="url(#nBlur)"><g fill="#1b2654"><path d="M-20 300 V179 Q-20 161 -2 161 H22 Q40 161 40 179 V300Z"/><path d="M42 300 V89 L52 75 H76 L86 89 V300Z"/><rect x="93" y="173" width="77" height="127"/><rect x="130" y="145" width="3" height="28"/><path d="M173 300 V127 L206 93 L240 127 V300Z"/><path d="M243 300 V126 L280 92 L318 126 V300Z"/><rect x="321" y="100" width="54" height="200"/><path d="M383 300 V152 L404 118 L426 152 V300Z"/><path d="M430 300 V127 L459 93 L488 127 V300Z"/><path d="M491 300 V155 L501 141 H557 L567 155 V300Z"/><path d="M571 300 V120 L581 106 H607 L617 120 V300Z"/><path d="M622 300 V182 L632 168 H675 L685 182 V300Z"/><rect x="688" y="173" width="76" height="127"/><rect x="724" y="145" width="3" height="28"/><path d="M774 300 V99 Q774 81 792 81 H823 Q841 81 841 99 V300Z"/><path d="M850 300 V142 L882 108 L913 142 V300Z"/><path d="M917 300 V81 L959 47 L1001 81 V300Z"/><rect x="1007" y="117" width="73" height="183"/><path d="M1086 300 V171 L1125 137 L1164 171 V300Z"/><path d="M1172 300 V102 Q1172 84 1190 84 H1204 Q1222 84 1222 102 V300Z"/><rect x="1231" y="175" width="66" height="125"/><rect x="1262" y="147" width="3" height="28"/><rect x="1307" y="79" width="76" height="221"/><rect x="1344" y="51" width="3" height="28"/><path d="M1390 300 V131 L1400 117 H1458 L1468 131 V300Z"/></g><circle class="blink" cx="132" cy="143" r="3" fill="#ff4f6d"/><circle class="blink" cx="726" cy="143" r="3" fill="#ff4f6d"/><circle class="blink" cx="1264" cy="145" r="3" fill="#ff4f6d"/><circle class="blink" cx="1345" cy="49" r="3" fill="#ff4f6d"/></g>
+  <g fill="#131c40"><rect x="-20" y="229" width="54" height="81"/><rect x="6" y="201" width="3" height="28"/><path d="M39 310 V204 L88 170 L138 204 V310Z"/><rect x="142" y="208" width="90" height="102"/><path d="M239 310 V212 L266 178 L294 212 V310Z"/><path d="M297 310 V220 L345 186 L393 220 V310Z"/><path d="M397 310 V236 L407 222 H448 L458 236 V310Z"/><path d="M464 310 V189 L474 175 H532 L542 189 V310Z"/><rect x="550" y="172" width="59" height="138"/><rect x="613" y="196" width="75" height="114"/><path d="M695 310 V177 L743 143 L791 177 V310Z"/><path d="M794 310 V170 L848 136 L901 170 V310Z"/><rect x="910" y="198" width="108" height="112"/><rect x="962" y="170" width="3" height="28"/><rect x="1024" y="158" width="70" height="152"/><rect x="1058" y="130" width="3" height="28"/><path d="M1097 310 V248 Q1097 230 1115 230 H1129 Q1147 230 1147 248 V310Z"/><path d="M1155 310 V192 L1181 158 L1207 192 V310Z"/><path d="M1215 310 V177 L1266 143 L1317 177 V310Z"/><path d="M1322 310 V250 L1332 236 H1378 L1388 250 V310Z"/><path d="M1394 310 V252 Q1394 234 1412 234 H1452 Q1470 234 1470 252 V310Z"/></g><circle class="blink" cx="7" cy="199" r="3" fill="#ff4f6d"/><rect x="-12" y="256" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="47" y="261" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="58" y="216" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="69" y="231" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="69" y="261" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.55"/><rect x="80" y="216" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="80" y="261" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.9"/><rect x="113" y="216" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.7"/><rect x="113" y="231" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="113" y="246" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="113" y="261" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="113" y="276" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="150" y="235" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="150" y="280" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="161" y="250" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="172" y="280" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.9"/><rect x="183" y="235" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="194" y="265" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="205" y="265" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="216" y="220" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="258" y="224" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.7"/><rect x="258" y="254" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="269" y="239" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="269" y="254" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.9"/><rect x="305" y="232" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="305" y="262" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.7"/><rect x="316" y="262" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="338" y="247" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="349" y="277" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="371" y="247" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="371" y="262" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="416" y="264" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="416" y="279" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="483" y="217" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="483" y="277" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="494" y="202" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="494" y="247" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="505" y="232" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="516" y="187" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="516" y="232" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="516" y="277" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.55"/><rect x="527" y="202" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="527" y="232" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="558" y="199" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="558" y="214" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.7"/><rect x="558" y="274" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.55"/><rect x="569" y="184" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="569" y="244" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="569" y="289" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.9"/><rect x="580" y="244" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="580" y="274" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="591" y="184" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="591" y="199" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.7"/><rect x="591" y="289" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="621" y="208" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="621" y="238" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="632" y="253" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="643" y="238" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.55"/><rect x="643" y="268" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="654" y="253" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="654" y="283" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="665" y="223" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.55"/><rect x="703" y="219" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.9"/><rect x="703" y="279" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="714" y="219" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="714" y="279" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="725" y="234" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="725" y="279" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="736" y="219" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="736" y="264" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="747" y="249" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.7"/><rect x="758" y="204" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="758" y="264" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="802" y="212" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="802" y="272" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.55"/><rect x="802" y="287" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="813" y="212" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.9"/><rect x="813" y="242" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="813" y="287" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="824" y="257" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="835" y="182" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.9"/><rect x="835" y="197" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="846" y="197" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="846" y="287" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="857" y="287" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="868" y="197" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.7"/><rect x="868" y="212" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.55"/><rect x="868" y="227" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="879" y="242" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><circle class="blink" cx="964" cy="168" r="3" fill="#ff4f6d"/><rect x="918" y="210" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="918" y="225" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="940" y="210" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="940" y="225" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="940" y="270" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.7"/><rect x="951" y="270" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="962" y="255" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.9"/><rect x="973" y="225" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="973" y="255" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.9"/><rect x="984" y="240" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="984" y="270" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="995" y="255" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="995" y="270" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="995" y="285" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><circle class="blink" cx="1059" cy="128" r="3" fill="#ff4f6d"/><rect x="1032" y="200" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1032" y="230" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1032" y="260" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1043" y="185" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1043" y="230" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1043" y="245" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="1054" y="260" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1065" y="170" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="1065" y="185" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1065" y="200" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="1065" y="215" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1076" y="185" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.9"/><rect x="1105" y="272" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.55"/><rect x="1116" y="287" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="1127" y="272" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1127" y="287" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1163" y="204" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.7"/><rect x="1163" y="219" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1174" y="264" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="1185" y="204" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.55"/><rect x="1223" y="204" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.7"/><rect x="1234" y="219" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="1234" y="249" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1234" y="279" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="1245" y="219" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1245" y="264" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1256" y="249" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.7"/><rect x="1267" y="234" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1289" y="189" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="1289" y="234" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="1289" y="249" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="1289" y="264" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1300" y="249" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="1300" y="279" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="1330" y="263" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1341" y="278" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1352" y="263" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1363" y="248" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1363" y="263" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="1424" y="246" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="1435" y="246" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="1446" y="261" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1446" y="276" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/>
+  <g fill="#0b1128"><rect x="-20" y="251" width="143" height="69"/><rect x="132" y="262" width="100" height="58"/><rect x="238" y="247" width="91" height="73"/><rect x="332" y="256" width="102" height="64"/><path d="M436 320 V305 Q436 287 454 287 H490 Q508 287 508 305 V320Z"/><rect x="512" y="290" width="87" height="30"/><path d="M606 320 V263 L616 249 H742 L752 263 V320Z"/><path d="M757 320 V248 L767 234 H827 L837 248 V320Z"/><path d="M839 320 V261 Q839 243 857 243 H899 Q917 243 917 261 V320Z"/><rect x="926" y="251" width="106" height="69"/><path d="M1042 320 V268 Q1042 250 1060 250 H1107 Q1125 250 1125 268 V320Z"/><rect x="1134" y="246" width="126" height="74"/><path d="M1269 320 V299 Q1269 281 1287 281 H1323 Q1341 281 1341 299 V320Z"/><path d="M1346 320 V254 Q1346 236 1364 236 H1472 Q1490 236 1490 254 V320Z"/></g><rect x="-12" y="278" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="-1" y="278" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="10" y="278" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.7"/><rect x="10" y="293" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.7"/><rect x="21" y="263" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="21" y="293" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="32" y="293" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="43" y="263" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="43" y="278" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="54" y="293" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="65" y="263" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.55"/><rect x="98" y="293" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="151" y="274" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="151" y="289" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="162" y="274" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="173" y="274" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="184" y="289" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="206" y="274" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="217" y="289" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.7"/><rect x="246" y="274" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="246" y="289" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.7"/><rect x="290" y="259" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="301" y="274" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="312" y="259" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.7"/><rect x="362" y="298" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="417" y="298" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="455" y="299" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="488" y="299" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="531" y="302" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="542" y="302" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="575" y="302" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="625" y="261" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="636" y="276" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="647" y="276" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="669" y="261" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="702" y="261" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="702" y="291" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="713" y="261" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.9"/><rect x="724" y="261" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="765" y="246" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.9"/><rect x="765" y="261" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="765" y="276" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="809" y="261" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="809" y="291" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="820" y="246" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.7"/><rect x="820" y="291" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="847" y="285" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.9"/><rect x="858" y="270" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.9"/><rect x="869" y="255" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="869" y="270" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.9"/><rect x="869" y="285" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="880" y="270" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="880" y="285" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="902" y="255" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="934" y="278" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="945" y="293" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.55"/><rect x="978" y="263" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="989" y="263" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1000" y="278" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.9"/><rect x="1011" y="263" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.55"/><rect x="1050" y="262" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.9"/><rect x="1050" y="277" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.55"/><rect x="1072" y="262" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.9"/><rect x="1105" y="262" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.9"/><rect x="1142" y="273" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1153" y="258" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1197" y="273" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="1219" y="273" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="1230" y="288" width="5" height="7" rx="1" fill="#3ee6c8" opacity="0.7"/><rect x="1288" y="293" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1354" y="248" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1354" y="293" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1387" y="263" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.55"/><rect x="1398" y="263" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="1409" y="248" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.9"/><rect x="1409" y="278" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.55"/><rect x="1431" y="248" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="1453" y="248" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1464" y="248" width="5" height="7" rx="1" fill="#ffd27a" opacity="0.7"/><rect x="1464" y="293" width="5" height="7" rx="1" fill="#ffe9b8" opacity="0.7"/><rect x="1475" y="263" width="5" height="7" rx="1" fill="#ff7fae" opacity="0.55"/>
+  <g class="flicker"><rect x="402" y="182" width="16" height="74" rx="3" fill="#0b1128" stroke="#ff4f8b" stroke-width="2.5"/><g fill="#ff9cc2" font-family="Fira Sans,sans-serif" font-weight="700" font-size="12" text-anchor="middle"><text x="410" y="198">H</text><text x="410" y="213">O</text><text x="410" y="228">T</text><text x="410" y="243">E</text><text x="410" y="256">L</text></g></g><rect x="980" y="236" width="70" height="12" rx="6" fill="none" stroke="#3ee6c8" stroke-width="2.5"/><rect x="988" y="240" width="54" height="4" rx="2" fill="#3ee6c8"/>
+  <rect width="1440" height="320" fill="url(#nFog)"/>
+</svg>
+  </section>
+
+  <div class="status">
+    <div class="in">
+      <div class="stat"><b><span class="dot"></span>Ouvert</b><span>whitelist active</span></div>
+      <div class="stat"><b>1 240</b><span>membres sur Discord</span></div>
+      <div class="stat"><b>20 h – 23 h</b><span>sessions tous les soirs</span></div>
+      <div class="stat"><b>12 ans +</b><span>âge minimum</span></div>
+    </div>
+  </div>
+
+  <section id="rejoindre">
+    <div class="in">
+      <div class="head"><div class="kicker">Comment rejoindre</div><h2>Quatre étapes avant la ville</h2><p class="sub">La whitelist nous permet de garder un RP de qualité. Compte environ deux jours entre ton arrivée et ta première session.</p></div>
+      <div class="path">
+        <article class="stepc"><div class="no">01</div><h3>Rejoins le Discord</h3><p>Présente-toi dans le salon #arrivées avec ton pseudo Roblox.</p><div class="time">2 minutes</div></article>
+        <article class="stepc"><div class="no">02</div><h3>Lis le règlement</h3><p>Toutes les règles sont plus bas. Un quiz de 10 questions vérifie que tu les connais.</p><div class="time">15 minutes</div></article>
+        <article class="stepc"><div class="no">03</div><h3>Passe la whitelist</h3><p>Un court entretien vocal avec un membre du staff pour créer ton personnage.</p><div class="time">Sur rendez-vous</div></article>
+        <article class="stepc"><div class="no">04</div><h3>Entre en ville</h3><p>Tu reçois le rôle « Citoyen » et tu peux rejoindre la prochaine session.</p><div class="time">Dès le soir même</div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="metiers">
+    <div class="in">
+      <div class="head"><div class="kicker">Choisis ta voie</div><h2>Les métiers de la ville</h2></div>
+      <div class="filters" role="group" aria-label="Filtrer les métiers">
+        <button class="chip" type="button" data-f="tous" aria-pressed="true">Tous</button>
+        <button class="chip" type="button" data-f="public" aria-pressed="false">Service public</button>
+        <button class="chip" type="button" data-f="entreprise" aria-pressed="false">Entreprises</button>
+        <button class="chip" type="button" data-f="libre" aria-pressed="false">Ouverts à tous</button>
+      </div>
+      <div class="jobs" id="jobs">
+        <article class="job" data-c="public"><div class="top-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3ee6c8" stroke-width="2"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg></div><span class="cat">Service public</span></div><h3>Police</h3><p>Patrouilles, enquêtes et interventions. Formation obligatoire avant ta première prise de service.</p><div class="slots"><div class="meter"><i style="width:67%"></i></div><small>8 places prises sur 12</small></div></article>
+        <article class="job" data-c="public"><div class="top-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3ee6c8" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div><span class="cat">Service public</span></div><h3>Hôpital</h3><p>Soigne les blessés, gère les urgences et forme les nouveaux internes.</p><div class="slots"><div class="meter"><i style="width:63%"></i></div><small>5 places prises sur 8</small></div></article>
+        <article class="job" data-c="public"><div class="top-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3ee6c8" stroke-width="2"><path d="M4 21h16M6 21V10M18 21V10M12 3l9 5H3z"/></svg></div><span class="cat">Sur élection</span></div><h3>Mairie</h3><p>Fais voter les lois de la ville, gère le budget et organise les événements.</p><div class="slots"><div class="meter"><i style="width:100%;background:var(--amber)"></i></div><small style="color:var(--amber)">Élections le 15 décembre</small></div></article>
+        <article class="job" data-c="entreprise"><div class="top-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3ee6c8" stroke-width="2"><path d="M14 6l4 4-9 9H5v-4z"/><path d="M13 7l4 4"/></svg></div><span class="cat">Entreprise</span></div><h3>Garage</h3><p>Répare, personnalise et vends des véhicules aux habitants.</p><div class="slots"><div class="meter"><i style="width:50%"></i></div><small>3 places prises sur 6</small></div></article>
+        <article class="job" data-c="entreprise"><div class="top-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3ee6c8" stroke-width="2"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-2 6 0 8v10"/></svg></div><span class="cat">Entreprise</span></div><h3>Restaurant</h3><p>Cuisine, service en salle et livraisons dans toute la ville.</p><div class="slots"><div class="meter"><i style="width:40%"></i></div><small>4 places prises sur 10</small></div></article>
+        <article class="job" data-c="libre"><div class="top-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3ee6c8" stroke-width="2"><path d="M5 16l2-6h10l2 6M5 16h14v3H5zM8 19v1M16 19v1"/></svg></div><span class="cat">Indépendant</span></div><h3>Taxi</h3><p>Transporte les joueurs et gagne de l'argent à chaque course.</p><div class="slots"><div class="meter"><i style="width:0"></i></div><small class="open">Ouvert à tous</small></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="carte">
+    <div class="in">
+      <div class="head"><div class="kicker">La ville</div><h2>Explore les quartiers</h2><p class="sub">Clique sur un quartier de la carte pour le découvrir.</p></div>
+      <div class="mapgrid">
+        <div class="map">
+          <svg viewBox="0 0 520 380" role="group" aria-label="Carte de Nova City">
+            <defs>
+              <pattern id="mGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#1a2348" stroke-width="1"/></pattern>
+              <filter id="mShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".45"/></filter>
+            </defs>
+            <rect width="520" height="380" rx="12" fill="#0b1024"/>
+            <rect width="520" height="380" rx="12" fill="url(#mGrid)"/>
+            <path d="M520 236 C468 246 440 276 432 312 C426 340 442 366 462 380 L520 380Z" fill="#123250"/>
+            <path d="M262 0 C258 50 272 110 268 150 C266 182 330 182 360 212 C390 242 410 282 452 312" fill="none" stroke="#123250" stroke-width="16" stroke-linecap="round"/>
+            <g fill="none" stroke="#4a8fb8" stroke-width="1.5" stroke-linecap="round" opacity=".5"><path d="M470 330 q8 -5 16 0 t16 0"/><path d="M478 352 q8 -5 16 0 t16 0"/></g>
+            <g fill="none" stroke="#2b3870" stroke-width="5" stroke-linecap="round"><path d="M130 140 C140 160 170 170 190 186"/><path d="M380 160 C360 176 340 182 330 196"/><path d="M200 248 C190 262 160 268 130 286"/><path d="M290 256 C300 272 310 282 318 292"/></g>
+            <rect x="256" y="138" width="24" height="10" rx="3" fill="#3a4a88"/>
+
+            <g class="district" data-d="nord" tabindex="0" role="button" aria-label="Quartier Nord" filter="url(#mShadow)"><path class="shape" d="M30 40 C60 18 180 14 222 30 C242 42 238 112 222 132 C190 152 70 150 40 132 C20 112 14 60 30 40Z" fill="#2fbfa6"/>
+              <g fill="#0f5c50"><path d="M70 60 l10 -8 10 8 v10 h-20z"/><path d="M100 50 l10 -8 10 8 v10 h-20z"/><path d="M160 58 l10 -8 10 8 v10 h-20z"/><path d="M186 92 l10 -8 10 8 v10 h-20z"/><path d="M62 98 l10 -8 10 8 v10 h-20z"/></g>
+              <text x="128" y="110" text-anchor="middle" class="lbl">NORD</text></g>
+            <g class="district" data-d="industrie" tabindex="0" role="button" aria-label="Zone industrielle" filter="url(#mShadow)"><path class="shape" d="M292 30 C340 14 460 20 490 40 C506 62 500 140 480 160 C440 178 340 172 302 152 C282 132 278 50 292 30Z" fill="#e8a23c"/>
+              <g fill="#7a4a0a"><path d="M320 80 h40 v22 h-40z M326 80 v-24 h8 v24z M344 80 v-16 h8 v16z"/><path d="M400 70 h56 v32 h-56z M400 70 l14 -10 v10 l14 -10 v10 l14 -10 v10z"/></g>
+              <text x="396" y="138" text-anchor="middle" class="lbl">INDUSTRIE</text></g>
+            <g class="district on" data-d="centre" tabindex="0" role="button" aria-label="Centre-ville" filter="url(#mShadow)"><path class="shape" d="M150 176 C190 160 298 162 330 180 C350 196 342 240 318 252 C280 268 180 266 150 250 C126 236 128 190 150 176Z" fill="#ff4f8b"/>
+              <g fill="#7a0f3a"><rect x="196" y="186" width="14" height="30" rx="2"/><rect x="214" y="176" width="16" height="40" rx="2"/><rect x="234" y="190" width="12" height="26" rx="2"/><rect x="268" y="184" width="14" height="32" rx="2"/></g>
+              <text x="240" y="240" text-anchor="middle" class="lbl">CENTRE-VILLE</text></g>
+            <g class="district" data-d="collines" tabindex="0" role="button" aria-label="Les Collines" filter="url(#mShadow)"><path class="shape" d="M30 282 C50 252 160 260 202 282 C232 298 226 350 200 364 C150 380 60 378 36 360 C18 344 16 300 30 282Z" fill="#58c26a"/>
+              <g fill="#1f6b2c"><circle cx="70" cy="300" r="9"/><circle cx="86" cy="294" r="7"/><circle cx="160" cy="298" r="9"/><circle cx="176" cy="306" r="6"/><circle cx="120" cy="296" r="6"/></g>
+              <ellipse cx="190" cy="334" rx="16" ry="7" fill="#123250"/>
+              <text x="112" y="346" text-anchor="middle" class="lbl">COLLINES</text></g>
+            <g class="district" data-d="port" tabindex="0" role="button" aria-label="Le Port" filter="url(#mShadow)"><path class="shape" d="M250 292 C290 276 362 290 392 310 C412 326 406 360 382 370 C342 380 272 378 250 362 C232 346 234 306 250 292Z" fill="#8b7bff"/>
+              <g><rect x="270" y="304" width="22" height="10" rx="1.5" fill="#ff4f8b"/><rect x="294" y="304" width="22" height="10" rx="1.5" fill="#3ee6c8"/><rect x="282" y="292" width="22" height="10" rx="1.5" fill="#ffb547"/><path d="M350 300 v-14 M350 286 h22 M370 286 v10" stroke="#2c1f7a" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+              <text x="320" y="348" text-anchor="middle" class="lbl">LE PORT</text></g>
+          </svg>
+        </div>
+        <div class="info" id="info" aria-live="polite">
+          <span class="tag" id="i-tag" style="background:#ff4f8b">Quartier animé</span>
+          <h3 id="i-name">Centre-ville</h3>
+          <p id="i-desc">Le cœur de Nova City : la mairie, le commissariat, l'hôpital et la grande place où se déroulent les événements.</p>
+          <ul id="i-list"><li>Mairie et commissariat</li><li>Hôpital central</li><li>Place des fêtes</li></ul>
+          <p class="hint">Astuce : tu peux aussi utiliser la touche Tab puis Entrée pour changer de quartier.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="reglement">
+    <div class="in">
+      <div class="head"><div class="kicker">À lire avant de jouer</div><h2>Le règlement</h2></div>
+      <div class="rules">
+        <aside class="toc">
+          <b>En résumé</b>
+          <p>Respecte les autres, reste dans ton personnage et laisse le staff régler les conflits.</p>
+          <p class="warn">Le quiz de la whitelist porte sur ces 6 chapitres.</p>
+        </aside>
+        <div class="acc">
+          <details open><summary><span class="n">01</span><span class="t">Respect avant tout</span></summary><div class="body"><ul><li>Aucune insulte, aucun harcèlement, aucune discrimination, en jeu comme sur Discord.</li><li>Les moqueries sur la vraie vie d'un joueur sont interdites.</li></ul><span class="sanction">Sanction : avertissement puis ban</span></div></details>
+          <details><summary><span class="n">02</span><span class="t">Reste dans ton personnage</span></summary><div class="body"><ul><li>Pendant une session, on parle « en RP ».</li><li>Pour une question hors jeu, utilise le salon #hors-rp.</li></ul><span class="sanction">Sanction : avertissement</span></div></details>
+          <details><summary><span class="n">03</span><span class="t">Pas de « freekill »</span></summary><div class="body"><ul><li>On n'attaque jamais un joueur sans raison liée à l'histoire de la scène.</li><li>Toute agression doit être annoncée en RP avant.</li></ul><span class="sanction">Sanction : kick puis ban temporaire</span></div></details>
+          <details><summary><span class="n">04</span><span class="t">Joue la peur de la mort</span></summary><div class="body"><ul><li>Ton personnage tient à sa vie : face à une arme, tu obéis.</li><li>Un personnage tué oublie la scène qui a mené à sa mort.</li></ul><span class="sanction">Sanction : avertissement</span></div></details>
+          <details><summary><span class="n">05</span><span class="t">Un seul compte par joueur</span></summary><div class="body"><ul><li>Les doubles comptes sont interdits, même pour jouer deux métiers.</li></ul><span class="sanction">Sanction : ban définitif</span></div></details>
+          <details><summary><span class="n">06</span><span class="t">Un problème ? Ouvre un ticket</span></summary><div class="body"><ul><li>Le staff répond dans les tickets Discord.</li><li>Ne règle jamais un conflit toi-même et n'en parle pas en public.</li></ul></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="staff">
+    <div class="in">
+      <div class="head"><div class="kicker">L'équipe</div><h2>Le staff de la ville</h2></div>
+      <div class="staff">
+        <div class="m" style="--c:#ff4f8b"><div class="pp" style="background:#ff4f8b">O</div><b>Orion</b><span class="role">Fondateur</span><p>Écrit les grands événements de la ville.</p></div>
+        <div class="m" style="--c:#3ee6c8"><div class="pp" style="background:#3ee6c8">S</div><b>Selena</b><span class="role">Administratrice</span><p>Gère la whitelist et les recrutements.</p></div>
+        <div class="m" style="--c:#ffb547"><div class="pp" style="background:#ffb547">B</div><b>Brakk</b><span class="role">Modérateur</span><p>Présent à chaque session du soir.</p></div>
+        <div class="m" style="--c:#8b7bff"><div class="pp" style="background:#8b7bff">Y</div><b>Yuna</b><span class="role">Helpeuse</span><p>Accueille les nouveaux citoyens.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="faq">
+    <div class="in">
+      <div class="head"><div class="kicker">FAQ</div><h2>Questions fréquentes</h2></div>
+      <div class="faq">
+        <details><summary><span class="t">C'est gratuit ?</span></summary><div class="body">Oui, entièrement. Aucun objet payant ne donne d'avantage en RP.</div></details>
+        <details><summary><span class="t">Il faut un micro ?</span></summary><div class="body">Seulement pour l'entretien de whitelist. En jeu, le chat écrit suffit.</div></details>
+        <details><summary><span class="t">Je peux changer de métier ?</span></summary><div class="body">Oui, une fois par semaine, en ouvrant un ticket.</div></details>
+        <details><summary><span class="t">Ma whitelist a été refusée, je fais quoi ?</span></summary><div class="body">Tu peux la repasser après 7 jours. Le staff t'explique toujours pourquoi.</div></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="candidature">
+    <div class="in apply">
+      <div>
+        <div class="kicker">Recrutement ouvert</div>
+        <h2>Rejoins le staff</h2>
+        <p class="sub">On cherche des joueurs calmes et disponibles pour aider la communauté.</p>
+        <ul class="req">
+          <li>Avoir 14 ans ou plus</li>
+          <li>Être disponible au moins 3 soirs par semaine</li>
+          <li>Connaître le règlement par cœur</li>
+          <li>Être sur le serveur depuis au moins 1 mois</li>
+        </ul>
+      </div>
+      <form id="form" novalidate>
+        <div class="row2">
+          <div class="field"><label for="pseudo">Pseudo Roblox</label><input id="pseudo" name="pseudo" autocomplete="nickname" placeholder="Ex. : NovaPlayer"><span class="err" id="e-pseudo"></span></div>
+          <div class="field"><label for="age">Âge</label><input id="age" name="age" type="number" min="10" max="99" inputmode="numeric" placeholder="Ex. : 15"><span class="err" id="e-age"></span></div>
+        </div>
+        <div class="field"><label for="poste">Poste souhaité</label><select id="poste" name="poste"><option value="">Choisis un poste</option><option>Helpeur</option><option>Modérateur</option><option>Animateur d'événements</option></select><span class="err" id="e-poste"></span></div>
+        <div class="field"><label for="why">Pourquoi toi ?</label><textarea id="why" name="why" placeholder="Parle-nous de ton expérience en RP et de tes disponibilités."></textarea><span class="err" id="e-why"></span></div>
+        <button class="btn pink" type="submit">Envoyer ma candidature</button>
+        <p class="note">Formulaire d'exemple : sur un vrai site, la candidature serait envoyée au staff.</p>
+        <div class="ok" id="ok" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="in">
+      <div class="kicker">On t'attend</div>
+      <h2>Prêt à entrer en ville ?</h2>
+      <p class="sub">Rejoins le Discord, lis le règlement et passe ta whitelist pour jouer dès ce soir.</p>
+      <div class="cta"><a class="btn main" href="#rejoindre">Rejoindre le Discord</a><a class="btn" href="#metiers">Voir les métiers</a></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <div class="foot">
+      <div><a class="brand" href="#accueil">NOVA <em>CITY</em> RP</a><p style="margin-top:12px;max-width:38ch">Un serveur roleplay francophone, sérieux et accueillant, ouvert tous les soirs.</p></div>
+      <div><h4>Jouer</h4><ul><li><a href="#rejoindre">Rejoindre</a></li><li><a href="#metiers">Métiers</a></li><li><a href="#carte">La ville</a></li></ul></div>
+      <div><h4>Communauté</h4><ul><li><a href="#reglement">Règlement</a></li><li><a href="#staff">Staff</a></li><li><a href="#candidature">Recrutement</a></li></ul></div>
+    </div>
+    <p class="legal">Nova City RP est un projet fictif : ce site est un exemple de réalisation. Non affilié à Roblox Corporation.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var burger=document.getElementById('burger'),menu=document.getElementById('menu');
+  burger.addEventListener('click',function(){var o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
+  menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){menu.classList.remove('open');burger.setAttribute('aria-expanded','false')})});
+
+  /* Horloge de la ville */
+  var clock=document.getElementById('clock'),phase=document.getElementById('phase');
+  function t(){var d=new Date(),h=d.getHours();clock.textContent=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');phase.textContent=(h>=20&&h<23)?'Session en cours':'Prochaine session à 20 h'}
+  t();setInterval(t,10000);
+
+  /* Filtres des métiers */
+  var chips=document.querySelectorAll('.chip'),jobs=document.querySelectorAll('.job');
+  chips.forEach(function(c){c.addEventListener('click',function(){
+    chips.forEach(function(x){x.setAttribute('aria-pressed',x===c)});
+    var f=c.dataset.f;jobs.forEach(function(j){j.hidden=!(f==='tous'||j.dataset.c===f)});
+  })});
+
+  /* Carte des quartiers */
+  var D={
+    centre:{n:'Centre-ville',t:'Quartier animé',c:'#ff4f8b',d:"Le cœur de Nova City : la mairie, le commissariat, l'hôpital et la grande place où se déroulent les événements.",l:['Mairie et commissariat','Hôpital central','Place des fêtes']},
+    nord:{n:'Quartier Nord',t:'Résidentiel',c:'#3ee6c8',d:"Les maisons et appartements des citoyens. C'est ici que tu reçois ton premier logement.",l:['Logements de départ','Supérette 24 h/24','École de conduite']},
+    industrie:{n:'Zone industrielle',t:'Travail',c:'#ffb547',d:'Entrepôts, usine et garage. Les métiers les mieux payés, mais les plus fatigants.',l:['Garage Nova Motors','Usine de recyclage','Dépôt de livraisons']},
+    port:{n:'Le Port',t:'Commerce',c:'#8b7bff',d:'Les bateaux de marchandises arrivent chaque soir. Un lieu parfait pour des scènes de nuit.',l:['Docks et conteneurs','Marché aux poissons','Phare abandonné']},
+    collines:{n:'Les Collines',t:'Nature',c:'#6fd16f',d:'Forêt, lac et villas avec vue sur la ville. Idéal pour les balades et les événements en plein air.',l:['Lac de Nova','Villas des Collines','Belvédère']}
+  };
+  var g=document.querySelectorAll('.district');
+  function pick(el){var k=el.dataset.d,x=D[k];g.forEach(function(o){o.classList.toggle('on',o===el)});
+    var tag=document.getElementById('i-tag');tag.textContent=x.t;tag.style.background=x.c;
+    document.getElementById('i-name').textContent=x.n;document.getElementById('i-desc').textContent=x.d;
+    document.getElementById('i-list').innerHTML=x.l.map(function(s){return '<li>'+s+'</li>'}).join('')}
+  g.forEach(function(el){el.addEventListener('click',function(){pick(el)});el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(el)}})});
+
+  /* Formulaire d'exemple */
+  var form=document.getElementById('form'),ok=document.getElementById('ok');
+  form.addEventListener('submit',function(e){
+    e.preventDefault();var good=true;
+    function chk(id,cond,msg){var m=document.getElementById('e-'+id);m.textContent=cond?'':msg;if(!cond)good=false}
+    var age=parseInt(form.age.value,10);
+    chk('pseudo',form.pseudo.value.trim().length>=3,'Indique ton pseudo Roblox (3 caractères minimum).');
+    chk('age',age>=14,'Il faut avoir 14 ans ou plus pour rejoindre le staff.');
+    chk('poste',form.poste.value!=='','Choisis un poste.');
+    chk('why',form.why.value.trim().length>=20,'Écris au moins une ou deux phrases.');
+    ok.hidden=!good;
+    if(good){ok.textContent='Merci '+form.pseudo.value.trim()+' ! Ceci est un formulaire d’exemple : sur le vrai site, ta candidature serait transmise au staff.'}
+  });
+})();
+</script>
