@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quel jeu ce soir ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* Layout : « soirée jeux » — colonne gauche = le groupe et les filtres (comme une table de jeu),
+   colonne droite = les jeux compatibles, avec l'explication du crossplay pour chaque joueur. */
+:root{
+  --bg:#13111c; --panel:#1d1a2b; --panel2:#262238; --line:#363050;
+  --ink:#f6f2ff; --muted:#b3abd0; --dim:#7f779f;
+  --yellow:#ffd23f; --pink:#ff5d8f; --mint:#3ddc97; --sky:#4cc9f0; --orange:#ff9f1c;
+  --display:"Titan One","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;margin:0;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+.in{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;letter-spacing:.01em;text-wrap:balance;line-height:1.1}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+
+header.hero{padding-block:36px 24px;border-bottom:1px solid var(--line);background:radial-gradient(60% 120% at 85% 0%,rgba(255,93,143,.18),transparent 60%),radial-gradient(50% 100% at 0% 100%,rgba(76,201,240,.14),transparent 60%)}
+.hero .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.hero h1{font-size:clamp(38px,7vw,72px)}
+.hero h1 .q{color:var(--yellow)}
+.hero p{color:var(--muted);max-width:56ch;margin-top:10px;font-size:17px}
+.badge{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.badge b{color:var(--mint)}
+
+.layout{display:grid;grid-template-columns:380px 1fr;gap:24px;padding-block:24px 56px;align-items:start}
+.side{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{font-size:20px;margin-bottom:4px}
+.card .hint{font-size:14px;color:var(--dim)}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--yellow);color:#1a1300;font-family:var(--display);font-size:15px;margin-right:8px;vertical-align:2px}
+
+/* Joueurs */
+.players{display:grid;gap:10px;margin-top:12px}
+.player{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.player .top{display:flex;gap:8px;align-items:center}
+.avatar{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-size:15px;color:#1a1300;flex:none}
+.player input[type=text]{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px dashed var(--line);padding:4px 2px;font-weight:700}
+.player input[type=text]:focus{outline:none;border-bottom-color:var(--yellow)}
+.del{background:none;border:0;color:var(--dim);cursor:pointer;width:32px;height:32px;border-radius:8px;font-size:18px}
+.del:hover{background:var(--panel);color:var(--pink)}
+.plats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.plat{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer;user-select:none}
+.plat svg{width:15px;height:15px}
+.plat[aria-pressed="true"]{color:#1a1300;border-color:transparent}
+.plat[data-p="pc"][aria-pressed="true"]{background:var(--sky)}
+.plat[data-p="ps"][aria-pressed="true"]{background:#7aa2ff}
+.plat[data-p="xbox"][aria-pressed="true"]{background:var(--mint)}
+.plat[data-p="switch"][aria-pressed="true"]{background:var(--pink)}
+.plat[data-p="mobile"][aria-pressed="true"]{background:var(--orange)}
+.add{width:100%;margin-top:10px;background:transparent;border:2px dashed var(--line);color:var(--muted);border-radius:14px;padding:10px;font-weight:700;cursor:pointer}
+.add:hover{border-color:var(--yellow);color:var(--ink)}
+
+/* Filtres */
+.field{display:grid;gap:8px;margin-top:14px}
+.field > span{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:#1a1300}
+.toggle{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:var(--yellow);margin-top:2px;flex:none}
+.toggle small{display:block;color:var(--dim);font-size:13px}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.main{background:var(--yellow);color:#1a1300;border-color:var(--yellow)}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#2a0612}
+.btn svg{width:18px;height:18px}
+
+/* Résultats */
+.results-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.results-head h2{font-size:26px}
+.results-head h2 em{font-style:normal;color:var(--yellow)}
+.sortsel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.search{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0;flex:1;max-width:260px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.game{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;position:relative;min-width:0}
+.game.pick{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,210,63,.25),0 20px 40px rgba(0,0,0,.4)}
+.game h3{font-size:20px;padding-right:38px}
+.fav{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:17px;line-height:1;color:var(--dim)}
+.fav[aria-pressed="true"]{color:var(--yellow);border-color:var(--yellow)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:700;padding:4px 9px;border-radius:8px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.tag.free{background:rgba(61,220,151,.15);color:var(--mint);border-color:rgba(61,220,151,.4)}
+.tag.pegi{color:var(--ink)}
+.game p.d{color:var(--muted);font-size:15px}
+.who{background:var(--bg);border-radius:12px;padding:10px 12px;display:grid;gap:6px;font-size:14px}
+.who .ok{color:var(--mint);font-weight:700}
+.who ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.who li{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border-radius:8px;padding:3px 8px}
+.who li i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.note{font-size:13px;color:var(--orange);background:rgba(255,159,28,.1);border:1px solid rgba(255,159,28,.3);border-radius:10px;padding:8px 10px}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--muted)}
+.empty h3{color:var(--ink);font-size:22px;margin-bottom:8px}
+
+.almost{margin-top:28px}
+.almost h2{font-size:22px;margin-bottom:4px}
+.almost > p{color:var(--muted);margin-bottom:12px}
+.alist{display:grid;gap:8px}
+.aitem{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.aitem b{font-family:var(--display);font-weight:400;font-size:17px}
+.aitem span{color:var(--muted);font-size:14px}
+
+/* Tirage */
+.drawbox{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(10,8,18,.82);backdrop-filter:blur(6px);padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.draw{background:var(--panel);border:2px solid var(--yellow);border-radius:24px;padding:28px;text-align:center;max-width:440px;width:100%}
+.draw .lbl{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.draw .name{font-family:var(--display);font-size:clamp(28px,7vw,40px);color:var(--yellow);margin:14px 0 8px;min-height:1.3em}
+.draw p{color:var(--muted)}
+.draw .row2{justify-content:center;margin-top:18px}
+
+.share{display:grid;gap:8px;margin-top:10px}
+.share textarea{width:100%;min-height:64px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);resize:vertical}
+footer{border-top:1px solid var(--line);padding-block:26px 36px;color:var(--dim);font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer a{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);font-weight:700;padding:10px 16px;border-radius:12px}
+
+.jump{display:none}
+@media (max-width:920px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static}
+  .jump{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--yellow);color:#1a1300;border:0;border-radius:999px;padding:12px 20px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap}
+  .jump.gone{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="hero">
+  <div class="in row">
+    <div>
+      <h1>Quel jeu ce <span class="q">soir&nbsp;?</span></h1>
+      <p>Ajoute tes potes et leurs consoles : le site trouve les jeux auxquels <strong>tout le monde peut jouer ensemble</strong>, crossplay compris.</p>
+    </div>
+    <span class="badge"><b id="count">0</b> jeux · infos vérifiées le 1er décembre 2026</span>
+  </div>
+</header>
+
+<main class="in layout">
+  <aside class="side">
+    <section class="card" aria-labelledby="t-group">
+      <h2 id="t-group"><span class="step">1</span>Votre groupe</h2>
+      <p class="hint">Pour chaque personne, coche les consoles sur lesquelles elle peut jouer ce soir.</p>
+      <div class="players" id="players"></div>
+      <button class="add" type="button" id="addPlayer">+ Ajouter un joueur</button>
+    </section>
+
+    <section class="card" aria-labelledby="t-filters">
+      <h2 id="t-filters"><span class="step">2</span>Vos envies</h2>
+      <div class="field"><span>Style</span><div class="seg" id="styles"></div></div>
+      <div class="field"><span>Budget</span><div class="seg" id="budget"></div></div>
+      <div class="field"><span>Âge (PEGI)</span><div class="seg" id="age"></div></div>
+      <div class="field">
+        <label class="toggle"><input type="checkbox" id="local"><span>Même pièce, un seul écran<small>Pour jouer à plusieurs sur la même console (PlayStation, Xbox ou Switch).</small></span></label>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="t-share">
+      <h2 id="t-share">Partager le groupe</h2>
+      <p class="hint">Copie le code de ton groupe et envoie-le à tes potes pour qu'ils voient la même liste.</p>
+      <div class="row2" style="margin-top:10px"><button class="btn" type="button" id="copyCode">Copier le code</button><button class="btn" type="button" id="showImport">Coller un code</button></div>
+      <div class="share" id="importBox" hidden>
+        <label for="importText" class="hint">Colle ici le code reçu :</label>
+        <textarea id="importText" placeholder="QJ1:..."></textarea>
+        <button class="btn main" type="button" id="doImport">Charger ce groupe</button>
+      </div>
+    </section>
+  </aside>
+
+  <section aria-labelledby="t-results">
+    <div class="results-head">
+      <h2 id="t-results"><em id="nRes">0</em> jeux pour votre groupe</h2>
+      <div class="tools">
+        <input class="search" id="q" type="search" placeholder="Chercher un jeu…" aria-label="Chercher un jeu">
+        <select class="sortsel" id="sort" aria-label="Trier">
+          <option value="best">Les mieux adaptés</option>
+          <option value="price">Les moins chers</option>
+          <option value="players">Le plus de joueurs</option>
+          <option value="az">De A à Z</option>
+        </select>
+        <button class="btn" type="button" id="onlyFav" aria-pressed="false">★ Favoris</button>
+        <button class="btn main" type="button" id="drawBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>Choisis pour nous</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden><h3>Aucun jeu ne correspond</h3><p>Essaie d'enlever un filtre, ou regarde juste en dessous les jeux auxquels il manque presque rien.</p></div>
+
+    <div class="almost" id="almostBox" hidden>
+      <h2>Presque possible</h2>
+      <p>Ces jeux marcheraient s'il ne manquait pas une seule chose :</p>
+      <div class="alist" id="almost"></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="in"><span>Les prix sont indicatifs et le crossplay peut changer avec les mises à jour. Vérifiez sur le site officiel du jeu.</span><span>Créé par <a href="https://swz-studio.github.io">SWZ Studio</a></span></div></footer>
+
+<div class="drawbox" id="drawBox" hidden role="dialog" aria-modal="true" aria-labelledby="drawName">
+  <div class="draw">
+    <div class="lbl">Ce soir, vous jouez à…</div>
+    <div class="name" id="drawName">…</div>
+    <p id="drawWhy"></p>
+    <div class="row2"><button class="btn main" type="button" id="redraw">Relancer</button><button class="btn" type="button" id="closeDraw">C'est parti !</button></div>
+  </div>
+</div>
+<button class="jump" type="button" id="jump">Voir les <span id="jumpN">0</span> jeux ↓</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+/* Base de jeux — vérifiée le 1er décembre 2026.
+   p : plateformes (pc, ps, xbox, switch, mobile, web)
+   x : groupes de crossplay (les plateformes d'un même groupe jouent ensemble ; une plateforme absente = joue seulement avec elle-même)
+   min/max : joueurs en ligne ; local : jouable à plusieurs sur le même écran (max local)
+   prix : 0 = gratuit, sinon prix indicatif en euros ; pegi : null si non vérifié
+   t : styles ; host : un seul joueur a besoin du jeu (les autres jouent sur leur téléphone) */
+const GAMES = [
+ {n:"Fortnite",p:["pc","ps","xbox","switch","mobile"],x:[["pc","ps","xbox","switch","mobile"]],min:1,max:4,prix:0,pegi:12,t:["br","versus","coop","creatif"],d:"Battle royale, mais aussi des milliers de modes créés par les joueurs (LEGO, course, Festival…)."},
+ {n:"Rocket League",p:["pc","ps","xbox","switch"],x:[["pc","ps","xbox","switch"]],min:1,max:4,local:4,prix:0,pegi:3,t:["versus","sport"],d:"Du foot avec des voitures. Parties de 5 minutes, parfait pour enchaîner."},
+ {n:"Minecraft (Bedrock)",p:["pc","ps","xbox","switch","mobile"],x:[["pc","ps","xbox","switch","mobile"]],min:1,max:8,local:4,prix:30,pegi:7,t:["coop","creatif","chill"],d:"Construire, explorer et survivre ensemble. La version Bedrock joue sur toutes les plateformes."},
+ {n:"Among Us",p:["pc","ps","xbox","switch","mobile"],x:[["pc","ps","xbox","switch","mobile"]],min:4,max:15,prix:4,pegi:7,t:["party"],d:"Trouvez l'imposteur avant qu'il ne vous élimine. Gratuit sur téléphone."},
+ {n:"Fall Guys",p:["pc","ps","xbox","switch"],x:[["pc","ps","xbox","switch"]],min:1,max:4,prix:0,pegi:3,t:["party","versus"],d:"Des courses d'obstacles déjantées à 60 joueurs. On rit même en perdant."},
+ {n:"Stumble Guys",p:["pc","ps","xbox","switch","mobile"],x:[["pc","ps","xbox","switch","mobile"]],min:1,max:4,prix:0,pegi:null,t:["party","versus"],d:"Le jeu d'obstacles façon Fall Guys, aussi jouable sur téléphone."},
+ {n:"Apex Legends",p:["pc","ps","xbox","switch"],x:[["pc","ps","xbox","switch"]],min:1,max:3,prix:0,pegi:16,t:["br","versus"],d:"Battle royale en équipes de 3 avec des personnages aux pouvoirs différents."},
+ {n:"Call of Duty: Warzone",p:["pc","ps","xbox"],x:[["pc","ps","xbox"]],min:1,max:4,prix:0,pegi:18,t:["br","versus"],d:"Le battle royale de Call of Duty. Réservé aux plus de 18 ans."},
+ {n:"Brawl Stars",p:["mobile"],x:[["mobile"]],min:1,max:3,prix:0,pegi:null,t:["versus"],d:"Combats rapides de 3 minutes en équipe, sur téléphone."},
+ {n:"Clash Royale",p:["mobile"],x:[["mobile"]],min:1,max:2,prix:0,pegi:null,t:["versus","strategie"],d:"Duels de cartes en temps réel, aussi en 2 contre 2."},
+ {n:"Roblox",p:["pc","ps","xbox","mobile"],x:[["pc","ps","xbox","mobile"]],min:1,max:20,prix:0,pegi:null,t:["party","coop","creatif","versus"],d:"Des millions de jeux créés par les joueurs. L'âge conseillé dépend de chaque jeu."},
+ {n:"Genshin Impact",p:["pc","ps","xbox","mobile"],x:[["pc","ps","xbox","mobile"]],min:1,max:4,prix:0,pegi:12,t:["coop","aventure"],d:"Grand monde ouvert à explorer, avec un mode coopératif à 4."},
+ {n:"Overwatch 2",p:["pc","ps","xbox","switch"],x:[["pc","ps","xbox","switch"]],min:1,max:5,prix:0,pegi:12,t:["versus"],d:"Jeu de tir en équipe avec des héros aux rôles bien définis."},
+ {n:"Marvel Rivals",p:["pc","ps","xbox"],x:[["pc","ps","xbox"]],min:1,max:6,prix:0,pegi:12,t:["versus"],d:"Combats en équipe avec les héros Marvel."},
+ {n:"Valorant",p:["pc","ps","xbox"],x:[["pc"],["ps","xbox"]],min:1,max:5,prix:0,pegi:16,t:["versus"],note:"PC et consoles ne jouent pas ensemble. PS5 et Xbox, si.",d:"Jeu de tir tactique en 5 contre 5."},
+ {n:"League of Legends",p:["pc"],x:[["pc"]],min:1,max:5,prix:0,pegi:12,t:["versus","strategie"],d:"Le MOBA le plus joué : deux équipes de 5 s'affrontent pour détruire la base adverse."},
+ {n:"Counter-Strike 2",p:["pc"],x:[["pc"]],min:1,max:5,prix:0,pegi:18,t:["versus"],d:"Le grand classique du tir tactique en équipe."},
+ {n:"Rainbow Six Siege X",p:["pc","ps","xbox"],x:[["pc","ps","xbox"]],min:1,max:5,prix:0,pegi:18,t:["versus"],d:"Tir tactique en 5 contre 5, gratuit depuis 2025."},
+ {n:"Destiny 2",p:["pc","ps","xbox"],x:[["pc","ps","xbox"]],min:1,max:6,prix:0,pegi:16,t:["coop","versus"],d:"Jeu de tir avec des missions et des raids à plusieurs."},
+ {n:"Warframe",p:["pc","ps","xbox","switch","mobile"],x:[["pc","ps","xbox","switch","mobile"]],min:1,max:4,prix:0,pegi:18,t:["coop"],d:"Missions en coopération avec des ninjas de l'espace."},
+ {n:"Brawlhalla",p:["pc","ps","xbox","switch","mobile"],x:[["pc","ps","xbox","switch","mobile"]],min:1,max:8,local:4,prix:0,pegi:null,t:["versus","party"],d:"Jeu de combat façon Smash, gratuit et jouable partout."},
+ {n:"Pokémon Unite",p:["switch","mobile"],x:[["switch","mobile"]],min:1,max:5,prix:0,pegi:null,t:["versus"],d:"Matchs en 5 contre 5 avec des Pokémon."},
+ {n:"Dead by Daylight",p:["pc","ps","xbox","switch"],x:[["pc","ps","xbox","switch"]],min:2,max:5,prix:20,pegi:18,t:["horreur","versus"],d:"4 survivants contre 1 tueur. Frissons garantis."},
+ {n:"Phasmophobia",p:["pc","ps","xbox"],x:[["pc","ps","xbox"]],min:1,max:4,prix:20,pegi:16,t:["horreur","coop"],d:"Chasseurs de fantômes : enquêtez ensemble… sans paniquer."},
+ {n:"Lethal Company",p:["pc"],x:[["pc"]],min:1,max:4,prix:10,pegi:null,t:["horreur","coop"],d:"Récupérez de la ferraille sur des lunes hantées. Fou rire et sursauts assurés."},
+ {n:"R.E.P.O.",p:["pc"],x:[["pc"]],min:1,max:6,prix:10,pegi:null,t:["horreur","coop","party"],d:"Transportez des objets fragiles dans des lieux hantés, à plusieurs."},
+ {n:"Peak",p:["pc"],x:[["pc"]],min:1,max:4,prix:8,pegi:null,t:["coop"],d:"Escaladez une montagne ensemble en vous entraidant (ou pas)."},
+ {n:"Content Warning",p:["pc"],x:[["pc"]],min:1,max:4,prix:8,pegi:null,t:["horreur","coop","party"],d:"Filmez des monstres pour devenir viral… en restant en vie."},
+ {n:"Sea of Thieves",p:["pc","ps","xbox"],x:[["pc","ps","xbox"]],min:1,max:4,prix:40,pegi:12,t:["coop","aventure"],d:"Pirates en équipage : naviguez, pillez et combattez sur un même bateau."},
+ {n:"Helldivers 2",p:["pc","ps","xbox"],x:[["pc","ps","xbox"]],min:1,max:4,prix:40,pegi:18,t:["coop"],d:"Missions en coopération contre des hordes d'aliens. Attention au tir ami !"},
+ {n:"Monster Hunter Wilds",p:["pc","ps","xbox"],x:[["pc","ps","xbox"]],min:1,max:4,prix:70,pegi:16,t:["coop","aventure"],d:"Chassez des monstres géants à 4."},
+ {n:"Palworld",p:["pc","ps","xbox"],x:[["pc","ps","xbox"]],min:1,max:4,prix:30,pegi:12,t:["coop","creatif","aventure"],d:"Capturez des créatures et construisez votre base ensemble."},
+ {n:"Grounded",p:["pc","ps","xbox","switch"],x:[["pc","ps","xbox","switch"]],min:1,max:4,prix:40,pegi:12,t:["coop","aventure","creatif"],d:"Survivez à la taille d'une fourmi dans un jardin géant."},
+ {n:"Valheim",p:["pc","xbox"],x:[["pc","xbox"]],min:1,max:10,prix:20,pegi:null,t:["coop","aventure","creatif"],d:"Survie viking en coopération : construire, explorer, combattre des boss."},
+ {n:"Deep Rock Galactic",p:["pc","ps","xbox"],x:[["pc","xbox"],["ps"]],min:1,max:4,prix:30,pegi:null,t:["coop"],note:"Crossplay seulement entre PC (Microsoft Store) et Xbox. Sur Steam ou PlayStation, on joue entre joueurs de la même plateforme.",d:"Nains mineurs dans l'espace : creusez et survivez à 4."},
+ {n:"Terraria",p:["pc","ps","xbox","switch","mobile"],x:[],min:1,max:8,local:4,prix:10,pegi:12,t:["coop","aventure","creatif"],note:"Pas encore de crossplay : tout le monde doit être sur la même plateforme.",d:"Aventure et construction en 2D, avec des dizaines de boss."},
+ {n:"Stardew Valley",p:["pc","ps","xbox","switch","mobile"],x:[],min:1,max:8,local:4,prix:14,pegi:7,t:["coop","chill"],note:"Pas de crossplay : tout le monde doit être sur la même plateforme.",d:"Gérez une ferme ensemble, tranquillement."},
+ {n:"Don't Starve Together",p:["pc","ps","xbox","switch"],x:[],min:1,max:6,prix:15,pegi:null,t:["coop","aventure"],note:"Pas de crossplay entre plateformes.",d:"Survivre ensemble dans un monde étrange et hostile."},
+ {n:"Human: Fall Flat",p:["pc","ps","xbox","switch","mobile"],x:[["pc","xbox"]],min:1,max:8,local:2,prix:20,pegi:null,t:["coop","party"],note:"Crossplay seulement entre PC et Xbox.",d:"Puzzles physiques avec des personnages tout mous. Très drôle à plusieurs."},
+ {n:"Gang Beasts",p:["pc","ps","xbox","switch"],x:[["pc","xbox"]],min:2,max:8,local:4,prix:20,pegi:null,t:["party","versus"],note:"Crossplay seulement entre PC (Microsoft Store) et Xbox.",d:"Bagarre absurde de personnages en gélatine."},
+ {n:"Overcooked! All You Can Eat",p:["pc","ps","xbox","switch"],x:[["pc","ps","xbox","switch"]],min:1,max:4,local:4,prix:40,pegi:null,t:["coop","party"],note:"C'est cette édition qui a le crossplay consoles, pas Overcooked 2.",d:"Cuisine en équipe dans des restaurants complètement fous."},
+ {n:"It Takes Two",p:["pc","ps","xbox","switch"],x:[],min:2,max:2,local:2,prix:40,pegi:12,t:["coop","aventure"],note:"Pas de crossplay. Un seul joueur doit acheter le jeu grâce au Pass ami.",d:"Aventure à 2 obligatoire, une des meilleures en coop."},
+ {n:"Split Fiction",p:["pc","ps","xbox"],x:[["pc","ps","xbox"]],min:2,max:2,local:2,prix:50,pegi:16,t:["coop","aventure"],note:"Un seul joueur doit acheter le jeu grâce au Pass ami, qui marche entre plateformes. Existe aussi sur Switch 2.",d:"Aventure en coop à 2, des mêmes créateurs qu'It Takes Two."},
+ {n:"Mario Kart 8 Deluxe",p:["switch"],x:[["switch"]],min:1,max:12,local:4,prix:60,pegi:3,t:["course","party","versus"],d:"La course la plus fun pour jouer entre amis."},
+ {n:"Super Smash Bros. Ultimate",p:["switch"],x:[["switch"]],min:1,max:8,local:8,prix:60,pegi:12,t:["versus","party"],d:"Le grand jeu de combat de Nintendo, jusqu'à 8 joueurs."},
+ {n:"Super Mario Party Jamboree",p:["switch"],x:[["switch"]],min:1,max:4,local:4,prix:60,pegi:null,t:["party"],d:"Jeu de plateau et mini-jeux : idéal en soirée."},
+ {n:"Animal Crossing: New Horizons",p:["switch"],x:[["switch"]],min:1,max:8,local:4,prix:60,pegi:3,t:["chill","creatif"],d:"Visitez les îles de vos amis et décorez la vôtre."},
+ {n:"Splatoon 3",p:["switch"],x:[["switch"]],min:1,max:8,prix:60,pegi:7,t:["versus"],d:"Tir à l'encre en 4 contre 4, coloré et nerveux."},
+ {n:"Pokémon Écarlate / Violet",p:["switch"],x:[["switch"]],min:1,max:4,prix:60,pegi:7,t:["coop","aventure"],d:"Explorez la région ensemble et attrapez des Pokémon à 4."},
+ {n:"GTA Online",p:["pc","ps","xbox"],x:[],min:1,max:30,prix:30,pegi:18,t:["aventure","versus","coop"],note:"Pas de crossplay entre PC, PlayStation et Xbox.",d:"Braquages, courses et missions dans Los Santos."},
+ {n:"EA Sports FC 26",p:["pc","ps","xbox","switch"],x:[["pc","ps","xbox"]],min:1,max:4,local:4,prix:70,pegi:3,t:["sport","versus"],note:"La version Switch ne joue pas avec les autres plateformes.",d:"Le jeu de foot officiel."},
+ {n:"Jackbox Party Pack",p:["pc","ps","xbox","switch"],x:[],host:true,min:3,max:8,prix:25,pegi:null,t:["party"],note:"Une seule personne a besoin du jeu. Les autres jouent avec leur téléphone, depuis un navigateur. Parfait en appel vidéo.",d:"Des jeux de quiz, de dessin et de bluff, hilarants en groupe."},
+ {n:"Skribbl.io",p:["web"],x:[["web"]],min:2,max:12,prix:0,pegi:null,t:["party"],d:"Un joueur dessine, les autres devinent. Sur navigateur, sans rien installer."},
+ {n:"Gartic Phone",p:["web"],x:[["web"]],min:3,max:30,prix:0,pegi:null,t:["party"],d:"Le téléphone arabe en dessins : ça finit toujours n'importe comment."},
+ {n:"Codenames (en ligne)",p:["web"],x:[["web"]],min:4,max:8,prix:0,pegi:null,t:["party","strategie"],d:"Faites deviner les bons mots à votre équipe avec un seul indice."},
+ {n:"Échecs (Chess.com / Lichess)",p:["web","mobile"],x:[["web","mobile"]],min:2,max:2,prix:0,pegi:null,t:["strategie","versus"],d:"Une partie d'échecs entre amis, gratuitement."}
+];
+
+(function(){
+  var PL={pc:{n:"PC",c:"#4cc9f0"},ps:{n:"PlayStation",c:"#7aa2ff"},xbox:{n:"Xbox",c:"#3ddc97"},switch:{n:"Switch",c:"#ff5d8f"},mobile:{n:"Téléphone",c:"#ff9f1c"},web:{n:"Navigateur",c:"#b3abd0"}};
+  var ICON={
+    pc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    ps:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9h12a3 3 0 0 1 3 3v2a3 3 0 0 1-5 2l-1-1H9l-1 1a3 3 0 0 1-5-2v-2a3 3 0 0 1 3-3z"/></svg>',
+    xbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M7 7c3 2 7 8 10 10M17 7c-3 2-7 8-10 10"/></svg>',
+    switch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="7" height="16" rx="3"/><rect x="14" y="4" width="7" height="16" rx="3"/><circle cx="6.5" cy="9" r="1" fill="currentColor"/><circle cx="17.5" cy="15" r="1" fill="currentColor"/></svg>',
+    mobile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>'
+  };
+  var STYLES=[["all","Tout"],["coop","Coop"],["versus","Compétitif"],["party","Party / fun"],["br","Battle royale"],["horreur","Horreur"],["aventure","Aventure"],["creatif","Construction"],["chill","Tranquille"],["course","Course"],["sport","Sport"],["strategie","Stratégie"]];
+  var BUDGET=[["all","Peu importe"],["0","Gratuit"],["15","≤ 15 €"],["35","≤ 35 €"]];
+  var AGES=[["all","Tous"],["7","7 ans"],["12","12 ans"],["16","16 ans"]];
+  var COLORS=["#ffd23f","#ff5d8f","#3ddc97","#4cc9f0","#ff9f1c","#b8a1ff","#ff8fab","#9be564"];
+
+  var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  var state=store.get('qj-state',null)||{
+    players:[{name:"Moi",p:["switch","mobile"]},{name:"Léa",p:["pc"]},{name:"Hugo",p:["ps","mobile"]}],
+    style:"all",budget:"all",age:"all",local:false,sort:"best",q:"",onlyFav:false
+  };
+  var favs=store.get('qj-favs',[]);
+  function save(){store.set('qj-state',state);store.set('qj-favs',favs)}
+
+  var $=function(id){return document.getElementById(id)};
+  $('count').textContent=GAMES.length;
+
+  /* ---------- Groupe ---------- */
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function renderPlayers(){
+    var h='';
+    state.players.forEach(function(pl,i){
+      h+='<div class="player"><div class="top"><span class="avatar" style="background:'+COLORS[i%COLORS.length]+'">'+esc((pl.name||'?').trim().charAt(0).toUpperCase()||'?')+'</span>'
+        +'<input type="text" value="'+esc(pl.name)+'" data-i="'+i+'" aria-label="Prénom du joueur '+(i+1)+'" maxlength="20">'
+        +(state.players.length>1?'<button class="del" type="button" data-del="'+i+'" aria-label="Retirer ce joueur">✕</button>':'')+'</div><div class="plats">';
+      ['pc','ps','xbox','switch','mobile'].forEach(function(k){
+        h+='<button type="button" class="plat" data-p="'+k+'" data-i="'+i+'" aria-pressed="'+(pl.p.indexOf(k)>-1)+'">'+ICON[k]+PL[k].n+'</button>';
+      });
+      h+='</div></div>';
+    });
+    $('players').innerHTML=h;
+  }
+  $('players').addEventListener('input',function(e){
+    if(e.target.matches('input[type=text]')){var i=+e.target.dataset.i;state.players[i].name=e.target.value;
+      var av=e.target.parentNode.querySelector('.avatar');av.textContent=(e.target.value.trim().charAt(0)||'?').toUpperCase();save();render()}
+  });
+  $('players').addEventListener('click',function(e){
+    var b=e.target.closest('.plat');
+    if(b){var i=+b.dataset.i,k=b.dataset.p,arr=state.players[i].p,j=arr.indexOf(k);if(j>-1)arr.splice(j,1);else arr.push(k);b.setAttribute('aria-pressed',j<0);save();render();return}
+    var d=e.target.closest('[data-del]');
+    if(d){state.players.splice(+d.dataset.del,1);save();renderPlayers();render()}
+  });
+  $('addPlayer').addEventListener('click',function(){
+    if(state.players.length>=16){toast('16 joueurs maximum');return}
+    state.players.push({name:"Joueur "+(state.players.length+1),p:[]});save();renderPlayers();render();
+    var inputs=$('players').querySelectorAll('input[type=text]');var last=inputs[inputs.length-1];last.focus();last.select();
+  });
+
+  /* ---------- Filtres ---------- */
+  function seg(id,list,key){
+    $(id).innerHTML=list.map(function(o){return '<button type="button" class="chip" data-v="'+o[0]+'" aria-pressed="'+(state[key]===o[0])+'">'+o[1]+'</button>'}).join('');
+    $(id).addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;state[key]=b.dataset.v;
+      $(id).querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c===b)});save();render()});
+  }
+  seg('styles',STYLES,'style');seg('budget',BUDGET,'budget');seg('age',AGES,'age');
+  $('local').checked=state.local;$('local').addEventListener('change',function(){state.local=this.checked;save();render()});
+  $('sort').value=state.sort;$('sort').addEventListener('change',function(){state.sort=this.value;save();render()});
+  $('q').value=state.q;$('q').addEventListener('input',function(){state.q=this.value;save();render()});
+  $('onlyFav').setAttribute('aria-pressed',state.onlyFav);
+  $('onlyFav').addEventListener('click',function(){state.onlyFav=!state.onlyFav;this.setAttribute('aria-pressed',state.onlyFav);this.classList.toggle('main',state.onlyFav);save();render()});
+  $('onlyFav').classList.toggle('main',state.onlyFav);
+
+  /* ---------- Compatibilité ---------- */
+  function canUse(player,plat){ if(plat==='web')return player.p.indexOf('pc')>-1||player.p.indexOf('mobile')>-1; return player.p.indexOf(plat)>-1 }
+  function groupsOf(g){ /* chaque plateforme absente des groupes forme son propre groupe */
+    var gs=g.x.map(function(a){return a.slice()});var inG={};gs.forEach(function(a){a.forEach(function(p){inG[p]=1})});
+    g.p.forEach(function(p){if(!inG[p])gs.push([p])});return gs;
+  }
+  function match(g,players){
+    var n=players.length;
+    if(state.local){
+      if(!g.local)return {ok:false,reason:"pas jouable sur un seul écran"};
+      if(n>g.local)return {ok:false,reason:"max "+g.local+" joueurs sur un même écran"};
+      var common=g.p.filter(function(p){return (p==='ps'||p==='xbox'||p==='switch')&&players.some(function(pl){return canUse(pl,p)})});
+      if(!common.length)return {ok:false,reason:"personne n'a la bonne console",missing:null};
+      return {ok:true,local:true,plat:common[0],who:null};
+    }
+    if(n<g.min)return {ok:false,reason:"il faut au moins "+g.min+" joueurs",need:g.min-n};
+    if(n>g.max)return {ok:false,reason:"maximum "+g.max+" joueurs ensemble",over:true};
+    if(g.host){
+      var hostP=null,hostI=-1;
+      players.some(function(pl,i){return g.p.some(function(p){if(canUse(pl,p)){hostP=p;hostI=i;return true}})});
+      if(hostP===null)return {ok:false,reason:"personne n'a la bonne console",missing:{who:'Une personne',need:g.p.filter(function(p){return p!=='web'})}};
+      return {ok:true,host:true,hostI:hostI,plat:hostP};
+    }
+    var best=null,bestMiss=null;
+    groupsOf(g).forEach(function(G){
+      var who=[],miss=[];
+      players.forEach(function(pl,i){var opt=G.filter(function(p){return canUse(pl,p)});if(opt.length)who.push({i:i,p:opt[0]});else miss.push(i)});
+      if(!miss.length&&!best)best={G:G,who:who};
+      if(miss.length&&(!bestMiss||miss.length<bestMiss.miss.length))bestMiss={G:G,miss:miss};
+    });
+    if(best)return {ok:true,who:best.who,G:best.G};
+    return {ok:false,reason:"plateformes incompatibles",bestMiss:bestMiss};
+  }
+  function passFilters(g){
+    if(state.style!=='all'&&g.t.indexOf(state.style)<0)return false;
+    if(state.budget!=='all'&&g.prix>+state.budget)return false;
+    if(state.age!=='all'&&(g.pegi===null||g.pegi>+state.age))return false;
+    if(state.q&&g.n.toLowerCase().indexOf(state.q.toLowerCase().trim())<0)return false;
+    if(state.onlyFav&&favs.indexOf(g.n)<0)return false;
+    return true;
+  }
+  function priceTag(g){return g.prix===0?'<span class="tag free">Gratuit</span>':'<span class="tag">≈ '+g.prix+' €</span>'}
+  function names(idx){return idx.map(function(i){return esc(state.players[i].name||('Joueur '+(i+1)))})}
+  function listFr(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a[a.length-1]}
+  function orFr(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ou '+a[a.length-1]}
+
+  var current=[];
+  function render(){
+    var players=state.players;
+    var ok=[],almost=[];
+    GAMES.forEach(function(g){
+      if(!passFilters(g))return;
+      var m=match(g,players);
+      if(m.ok)ok.push({g:g,m:m});
+      else if(m.bestMiss&&m.bestMiss.miss.length===1&&!state.local){almost.push({g:g,m:m})}
+      else if(m.need===1)almost.push({g:g,m:m});
+    });
+    var s=state.sort;
+    ok.sort(function(a,b){
+      if(s==='price')return a.g.prix-b.g.prix||a.g.n.localeCompare(b.g.n);
+      if(s==='players')return b.g.max-a.g.max;
+      if(s==='az')return a.g.n.localeCompare(b.g.n,'fr');
+      var sa=(favs.indexOf(a.g.n)>-1?4:0)+(a.g.prix===0?2:0)+(a.g.x.length&&a.g.x[0].length>2?1:0)+(a.g.note?-1:0);
+      var sb=(favs.indexOf(b.g.n)>-1?4:0)+(b.g.prix===0?2:0)+(b.g.x.length&&b.g.x[0].length>2?1:0)+(b.g.note?-1:0);
+      return sb-sa||a.g.n.localeCompare(b.g.n,'fr');
+    });
+    current=ok;
+    $('nRes').textContent=ok.length;$('jumpN').textContent=ok.length;
+    $('grid').innerHTML=ok.map(function(o){return card(o.g,o.m)}).join('');
+    $('empty').hidden=ok.length>0;
+    $('almostBox').hidden=!almost.length;
+    $('almost').innerHTML=almost.slice(0,8).map(function(o){
+      var g=o.g,m=o.m,txt;
+      if(m.need===1)txt='Il manque juste <b style="font-family:inherit;font-size:inherit">1 joueur</b> (minimum '+g.min+').';
+      else{var i=m.bestMiss.miss[0],opts=m.bestMiss.G.filter(function(p){return p!=='web'}).map(function(p){return PL[p].n});
+        txt='Il faudrait que '+names([i])[0]+' joue sur '+orFr(opts.length?opts:['un navigateur'])+'.'}
+      return '<div class="aitem"><b>'+esc(g.n)+'</b><span>'+txt+'</span></div>';
+    }).join('');
+  }
+  function card(g,m){
+    var fav=favs.indexOf(g.n)>-1;
+    var plats=g.p.map(function(p){return '<span class="tag">'+PL[p].n+'</span>'}).join('');
+    var who='';
+    if(m.local){who='<div class="who"><span class="ok">✓ Tout le monde sur le même écran</span><span>Sur '+PL[m.plat].n+', jusqu’à '+g.local+' joueurs.</span></div>'}
+    else if(m.host){who='<div class="who"><span class="ok">✓ Seul '+names([m.hostI])[0]+' a besoin du jeu</span><span>Les autres jouent depuis leur téléphone.</span></div>'}
+    else{
+      var cross={};m.who.forEach(function(w){cross[w.p]=1});var nb=Object.keys(cross).length;
+      who='<div class="who"><span class="ok">✓ '+(nb>1?'Crossplay entre '+listFr(Object.keys(cross).map(function(p){return PL[p].n})):'Tout le monde sur '+PL[m.who[0].p].n)+'</span><ul>'
+        +m.who.map(function(w){return '<li><i style="background:'+PL[w.p].c+'"></i>'+names([w.i])[0]+' → '+PL[w.p].n+'</li>'}).join('')+'</ul></div>';
+    }
+    return '<article class="game" data-n="'+esc(g.n)+'"><button class="fav" type="button" data-fav="'+esc(g.n)+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Retirer des':'Ajouter aux')+' favoris">★</button>'
+      +'<h3>'+esc(g.n)+'</h3><div class="meta">'+priceTag(g)+'<span class="tag">'+(g.min===g.max?g.max:g.min+'–'+g.max)+' joueurs</span>'
+      +(g.pegi!==null?'<span class="tag pegi">PEGI '+g.pegi+'</span>':'')+(g.local?'<span class="tag">Écran partagé '+g.local+'</span>':'')+'</div>'
+      +'<p class="d">'+esc(g.d)+'</p>'+who+(g.note?'<p class="note">'+esc(g.note)+'</p>':'')+'<div class="meta">'+plats+'</div></article>';
+  }
+  $('grid').addEventListener('click',function(e){
+    var b=e.target.closest('[data-fav]');if(!b)return;var n=b.dataset.fav,i=favs.indexOf(n);
+    if(i>-1)favs.splice(i,1);else favs.push(n);save();render();toast(i>-1?'Retiré des favoris':'Ajouté aux favoris');
+  });
+
+  /* ---------- Tirage ---------- */
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches,timer;
+  function draw(){
+    if(!current.length){toast('Aucun jeu à tirer : change les filtres');return}
+    $('drawBox').hidden=false;$('closeDraw').focus();
+    var steps=reduce?1:16,k=0;clearInterval(timer);
+    timer=setInterval(function(){
+      var o=current[Math.floor(Math.random()*current.length)];$('drawName').textContent=o.g.n;k++;
+      if(k>=steps){clearInterval(timer);$('drawWhy').textContent=o.g.d;
+        document.querySelectorAll('.game.pick').forEach(function(x){x.classList.remove('pick')});
+        var el=document.querySelector('.game[data-n="'+CSS.escape(o.g.n)+'"]');if(el)el.classList.add('pick');}
+      else $('drawWhy').textContent='';
+    },70);
+  }
+  $('drawBtn').addEventListener('click',draw);$('redraw').addEventListener('click',draw);
+  function closeDraw(){$('drawBox').hidden=true;var el=document.querySelector('.game.pick');if(el)el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}
+  $('closeDraw').addEventListener('click',closeDraw);
+  $('drawBox').addEventListener('click',function(e){if(e.target===this)closeDraw()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('drawBox').hidden)closeDraw()});
+
+  /* ---------- Partage ---------- */
+  function code(){var data=state.players.map(function(p){return [p.name,p.p.join('.')]});return 'QJ1:'+btoa(unescape(encodeURIComponent(JSON.stringify(data))))}
+  $('copyCode').addEventListener('click',function(){
+    var c=code();
+    try{navigator.clipboard.writeText(c).then(function(){toast('Code copié ! Envoie-le à ton groupe')},function(){fallback(c)})}catch(e){fallback(c)}
+  });
+  function fallback(c){$('importBox').hidden=false;$('importText').value=c;$('importText').select();toast('Code sélectionné : copie-le')}
+  $('showImport').addEventListener('click',function(){$('importBox').hidden=!$('importBox').hidden;$('importText').value='';$('importText').focus()});
+  $('doImport').addEventListener('click',function(){
+    var v=$('importText').value.trim();
+    try{
+      if(v.indexOf('QJ1:')!==0)throw 0;
+      var arr=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));
+      var ok=['pc','ps','xbox','switch','mobile'];
+      state.players=arr.slice(0,16).map(function(a){return {name:String(a[0]).slice(0,20),p:String(a[1]).split('.').filter(function(p){return ok.indexOf(p)>-1})}});
+      if(!state.players.length)throw 0;
+      save();renderPlayers();render();$('importBox').hidden=true;toast('Groupe chargé !');
+    }catch(e){toast('Ce code ne marche pas : vérifie qu’il commence par QJ1:')}
+  });
+
+  var tt;function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},2000)}
+
+  $('jump').addEventListener('click',function(){$('t-results').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+  if('IntersectionObserver' in window){new IntersectionObserver(function(en){en.forEach(function(x){$('jump').classList.toggle('gone',x.isIntersecting||x.boundingClientRect.top<0)})}).observe($('t-results'))}
+  renderPlayers();render();
+})();
+</script>
